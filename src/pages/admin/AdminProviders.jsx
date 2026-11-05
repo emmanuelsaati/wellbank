@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { useSession } from "@/hooks/useSession";
 import { logEvent, notify, fmtDate } from "@/lib/wb";
 import { PageHeader } from "@/components/PageBits";
+import AddProviderDialog from "@/components/admin/AddProviderDialog";
 import StatusPill from "@/components/StatusPill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,6 +65,12 @@ export default function AdminProviders() {
         eyebrow="Network"
         title="Providers"
         body="Verify facilities and set contract terms. Only verified providers can authorise care."
+        action={
+          <AddProviderDialog
+            actor={session?.user}
+            onSaved={() => qc.invalidateQueries({ queryKey: ["wb-admin-providers"] })}
+          />
+        }
       />
 
       <div className="space-y-3">
