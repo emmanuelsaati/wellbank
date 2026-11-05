@@ -190,19 +190,25 @@ export default function Shell() {
   }
 
   const role = session?.appRole || "member";
-  if (role === "member" && !session?.member) return <Navigate to="/onboarding" replace />;
+  const isPlatformAdmin = session?.user?.role === "admin";
+  if (role === "member" && !session?.member && !isPlatformAdmin) return <Navigate to="/onboarding" replace />;
 
   const roleHome = role === "admin" ? "/admin" : role === "provider" ? "/provider" : role === "employer" ? "/employer" : "/app";
   if (role !== "member" && location.pathname.startsWith("/app")) {
     return <Navigate to={roleHome} replace />;
   }
-  if (role === "member" && /^\/(admin|employer|provider)/.test(location.pathname)) {
+  if (role === "member" && /^\/(admin|employer|provider)/.test(location.pathname) && !isPlatformAdmin) {
     return <Navigate to="/app" replace />;
   }
   if (role === "provider" && !session?.provider) return <Navigate to="/onboarding" replace />;
   if (role === "employer" && !session?.org) return <Navigate to="/onboarding" replace />;
 
-  const nav = NAV[role] || NAV.member;
+  const baseNav = NAV[role] || NAV.member;
+  const nav =
+    isPlatformAdmin && role !== "admin"
+      ? [...baseNav, { to: "/admin", label: "Admin console", icon: ShieldCheck, end: true }]
+      : baseNav;
+  const mobileNav = nav.length > 5 ? [...nav.slice(0, 4), nav[nav.length - 1]] : nav;
   const user = session?.user;
   const initials = (user?.full_name || user?.email || "W").slice(0, 1).toUpperCase();
 
@@ -305,7 +311,7 @@ export default function Shell() {
       {isMobile && (
         <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-1 pt-1.5 backdrop-blur-xl">
           <div className="flex items-stretch justify-around">
-            {nav.slice(0, 5).map((item) => (
+            {mobileNav.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}

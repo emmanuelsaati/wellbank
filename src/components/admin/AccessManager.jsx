@@ -76,7 +76,6 @@ export default function AccessManager({ actor }) {
 
       <div className="divide-y divide-slate-50">
         {visible.map((u) => {
-          const isAdmin = u.role === "admin";
           const current = u.app_role || "member";
           const isSelf = u.id === actor?.id;
           return (
@@ -85,25 +84,24 @@ export default function AccessManager({ actor }) {
                 <p className="truncate text-[12.5px] font-semibold text-secondary">
                   {u.full_name || u.email}
                   {isSelf && <span className="ml-1.5 text-[10px] font-medium text-slate-400">(you)</span>}
+                  {u.role === "admin" && (
+                    <span className="ml-1.5 inline-flex items-center gap-1 rounded-full bg-[#FCE8F4] px-1.5 py-0.5 align-middle text-[9px] font-semibold text-[#b10076]">
+                      <ShieldCheck className="h-2.5 w-2.5" /> Admin
+                    </span>
+                  )}
                 </p>
                 <p className="truncate text-[11px] text-slate-500">{u.email}</p>
               </div>
-              {isAdmin ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-semibold text-white">
-                  <ShieldCheck className="h-3 w-3" /> Operations admin
-                </span>
-              ) : (
-                <Select value={current} onValueChange={(v) => change(u, v)} disabled={busyId === u.id}>
-                  <SelectTrigger className="h-9 w-[10.5rem] text-[12px]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PORTALS.map((p) => (
-                      <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+              <Select value={current} onValueChange={(v) => change(u, v)} disabled={busyId === u.id}>
+                <SelectTrigger className="h-9 w-[10.5rem] text-[12px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PORTALS.map((p) => (
+                    <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           );
         })}
@@ -113,8 +111,9 @@ export default function AccessManager({ actor }) {
       </div>
 
       <p className="border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[10.5px] leading-relaxed text-slate-500">
-        Changes apply from the person's next screen load. Operations admin rights are managed by the app's workspace
-        owners, not from inside the app.
+        Changes apply from that person's next screen load. Admin accounts keep an “Admin console” shortcut when they
+        switch to another portal, so nobody can lock themselves out. Admin rights themselves are granted by the app's
+        workspace owners.
       </p>
     </div>
   );
