@@ -1,0 +1,118 @@
+{
+  "name": "Transaction",
+  "type": "object",
+  "properties": {
+    "reference": {
+      "type": "string"
+    },
+    "receipt_number": {
+      "type": "string"
+    },
+    "service_request_id": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "member_email": {
+      "type": "string"
+    },
+    "member_name": {
+      "type": "string"
+    },
+    "member_code": {
+      "type": "string"
+    },
+    "provider_id": {
+      "type": "string"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "provider_email": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "service_label": {
+      "type": "string"
+    },
+    "credits_consumed": {
+      "type": "number"
+    },
+    "copay_amount": {
+      "type": "number"
+    },
+    "total_value": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string",
+      "default": "NLe"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "settled",
+        "reconciled",
+        "disputed",
+        "reversed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "blue",
+        "red",
+        "red"
+      ]
+    },
+    "pricing_snapshot": {
+      "type": "object"
+    },
+    "evidence_url": {
+      "type": "string"
+    },
+    "settled_at": {
+      "type": "string"
+    },
+    "reconciled_at": {
+      "type": "string"
+    },
+    "reconciliation_reference": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "member_email",
+    "provider_name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.provider_email": "{{user.email}}"
+        },
+        {
+          "data.member_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "name": "HealthPaymentAccount",
+  "type": "object",
+  "properties": {
+    "account_number": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "member_email": {
+      "type": "string"
+    },
+    "member_name": {
+      "type": "string"
+    },
+    "member_code": {
+      "type": "string"
+    },
+    "plan_id": {
+      "type": "string"
+    },
+    "plan_name": {
+      "type": "string"
+    },
+    "plan_version": {
+      "type": "number"
+    },
+    "sponsor_type": {
+      "type": "string",
+      "enum": [
+        "employer",
+        "institution",
+        "member"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray"
+      ]
+    },
+    "sponsor_org_id": {
+      "type": "string"
+    },
+    "sponsor_org_name": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "suspended",
+        "closed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red",
+        "gray"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "default": "NLe"
+    },
+    "credit_value_nle": {
+      "type": "number"
+    },
+    "annual_grant": {
+      "type": "number"
+    },
+    "activated_date": {
+      "type": "string"
+    },
+    "next_contribution_amount": {
+      "type": "number"
+    },
+    "next_contribution_date": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "member_email"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.member_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

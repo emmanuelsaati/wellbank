@@ -1,0 +1,139 @@
+{
+  "name": "ServiceRequest",
+  "type": "object",
+  "properties": {
+    "reference": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "member_email": {
+      "type": "string"
+    },
+    "member_name": {
+      "type": "string"
+    },
+    "member_code": {
+      "type": "string"
+    },
+    "hpa_id": {
+      "type": "string"
+    },
+    "provider_id": {
+      "type": "string"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "provider_email": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "service_label": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "requested_amount": {
+      "type": "number"
+    },
+    "credits": {
+      "type": "number"
+    },
+    "copay": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string",
+      "default": "NLe"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "requested",
+        "approved",
+        "rejected",
+        "completed",
+        "cancelled",
+        "disputed"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "red",
+        "green",
+        "gray",
+        "red"
+      ]
+    },
+    "authorization_code": {
+      "type": "string"
+    },
+    "verified_via": {
+      "type": "string",
+      "enum": [
+        "qr",
+        "code",
+        "member"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "gray"
+      ]
+    },
+    "requested_by_email": {
+      "type": "string"
+    },
+    "requested_by_role": {
+      "type": "string"
+    },
+    "pricing_snapshot": {
+      "type": "object"
+    },
+    "approved_at": {
+      "type": "string"
+    },
+    "completed_at": {
+      "type": "string"
+    },
+    "rejection_reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "member_email",
+    "provider_name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.provider_email": "{{user.email}}"
+        },
+        {
+          "data.member_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

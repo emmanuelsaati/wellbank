@@ -1,0 +1,34 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "app_role": {
+      "type": "string",
+      "enum": [
+        "member",
+        "employer",
+        "provider"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "green"
+      ]
+    },
+    "phone": {
+      "type": "string"
+    },
+    "provider_id": {
+      "type": "string"
+    },
+    "org_id": {
+      "type": "string"
+    },
+    "job_title": {
+      "type": "string"
+    },
+    "onboarded": {
+      "type": "boolean"
+    }
+  }
+}

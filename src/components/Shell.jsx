@@ -1,0 +1,335 @@
+import React, { useEffect, useState } from "react";
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  LayoutDashboard,
+  Wallet,
+  Stethoscope,
+  ReceiptText,
+  UserRound,
+  QrCode,
+  ShieldCheck,
+  Building2,
+  Users,
+  FileBarChart,
+  Banknote,
+  SlidersHorizontal,
+  ScrollText,
+  Bell,
+  LogOut,
+  Inbox,
+  ListChecks,
+} from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { useSession, SESSION_KEY } from "@/hooks/useSession";
+import { fetchNotifications, markAllNotificationsRead } from "@/lib/notify";
+import Logo, { LogoMark } from "@/components/Logo";
+import { cn } from "@/lib/utils";
+
+const NAV = {
+  member: [
+    { to: "/app", label: "Home", icon: LayoutDashboard, end: true },
+    { to: "/app/credits", label: "Health Credits", icon: Wallet },
+    { to: "/app/healthcare", label: "Healthcare", icon: Stethoscope },
+    { to: "/app/transactions", label: "Receipts", icon: ReceiptText },
+    { to: "/app/profile", label: "Profile", icon: UserRound },
+  ],
+  provider: [
+    { to: "/provider", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/provider/verify", label: "Verify member", icon: QrCode },
+    { to: "/provider/requests", label: "Service requests", icon: ListChecks },
+    { to: "/provider/profile", label: "Facility", icon: Building2 },
+  ],
+  employer: [
+    { to: "/employer", label: "Overview", icon: LayoutDashboard, end: true },
+    { to: "/employer/members", label: "People", icon: Users },
+    { to: "/employer/contributions", label: "Contributions", icon: Banknote },
+    { to: "/employer/reports", label: "Reports", icon: FileBarChart },
+  ],
+  admin: [
+    { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
+    { to: "/admin/plans", label: "Plans & pricing", icon: SlidersHorizontal },
+    { to: "/admin/providers", label: "Providers", icon: Stethoscope },
+    { to: "/admin/members", label: "People", icon: Users },
+    { to: "/admin/transactions", label: "Ledger", icon: ReceiptText },
+    { to: "/admin/audit", label: "Audit", icon: ScrollText },
+  ],
+};
+
+function useIsMobile() {
+  const [mobile, setMobile] = useState(
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 1023px)").matches : false
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const onChange = (e) => setMobile(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return mobile;
+}
+
+function OpeningSplash() {
+  const [show, setShow] = useState(() => {
+    try {
+      return sessionStorage.getItem("wb-opened") !== "1";
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    if (!show) return;
+    const t = setTimeout(() => {
+      setShow(false);
+      try {
+        sessionStorage.setItem("wb-opened", "1");
+      } catch {
+        /* ignore */
+      }
+    }, 1150);
+    return () => clearTimeout(t);
+  }, [show]);
+
+  if (!show) return null;
+  return (
+    <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#0B0F19] text-white">
+      <div className="relative flex items-center justify-center">
+        <span className="wb-ring absolute h-24 w-24 rounded-full border border-[#F337A8]/60" />
+        <LogoMark className="h-16 w-16" />
+      </div>
+      <p className="mt-6 font-heading text-sm font-bold uppercase tracking-[0.32em] text-white/70">
+        Wellbank
+      </p>
+      <p className="mt-1 text-[11px] text-white/35">Opening your Health Payment Account</p>
+    </div>
+  );
+}
+
+function NotificationsMenu({ email }) {
+  const [open, setOpen] = useState(false);
+  const qc = useQueryClient();
+  const { data = [] } = useQuery({
+    queryKey: ["wb-notifications", email],
+    queryFn: () => fetchNotifications(email),
+    enabled: !!email,
+    refetchInterval: 60000,
+  });
+  const unread = data.filter((n) => !n.read).length;
+
+  const openMenu = async () => {
+    setOpen((v) => !v);
+    if (!open && unread) {
+      await markAllNotificationsRead(data.filter((n) => !n.read));
+      qc.invalidateQueries({ queryKey: ["wb-notifications", email] });
+    }
+  };
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={openMenu}
+        aria-label="Notifications"
+        className="relative flex h-11 w-11 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-secondary"
+      >
+        <Bell className="h-[18px] w-[18px]" />
+        {unread > 0 && (
+          <span className="absolute right-2.5 top-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F337A8] px-1 text-[9px] font-bold text-white">
+            {unread}
+          </span>
+        )}
+      </button>
+      {open && (
+        <>
+          <button
+            type="button"
+            aria-label="Close notifications"
+            className="fixed inset-0 z-10 cursor-default"
+            onClick={() => setOpen(false)}
+          />
+          <div className="absolute right-0 z-20 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+            <div className="border-b border-slate-100 px-4 py-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
+                Notifications
+              </p>
+            </div>
+            <div className="max-h-80 overflow-y-auto">
+              {data.length === 0 ? (
+                <div className="px-4 py-8 text-center">
+                  <Inbox className="mx-auto h-6 w-6 text-slate-300" />
+                  <p className="mt-2 text-xs text-slate-500">Nothing yet.</p>
+                </div>
+              ) : (
+                data.map((n) => (
+                  <div key={n.id} className="border-b border-slate-50 px-4 py-3 last:border-0">
+                    <p className="text-[13px] font-semibold text-secondary">{n.title}</p>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{n.body}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function Shell() {
+  const isMobile = useIsMobile();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { data: session, isLoading } = useSession();
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-[#F337A8]" />
+      </div>
+    );
+  }
+
+  const role = session?.appRole || "member";
+  if (role === "member" && !session?.member) return <Navigate to="/onboarding" replace />;
+
+  const roleHome = role === "admin" ? "/admin" : role === "provider" ? "/provider" : role === "employer" ? "/employer" : "/app";
+  if (role !== "member" && location.pathname.startsWith("/app")) {
+    return <Navigate to={roleHome} replace />;
+  }
+  if (role === "member" && /^\/(admin|employer|provider)/.test(location.pathname)) {
+    return <Navigate to="/app" replace />;
+  }
+  if (role === "provider" && !session?.provider) return <Navigate to="/onboarding" replace />;
+  if (role === "employer" && !session?.org) return <Navigate to="/onboarding" replace />;
+
+  const nav = NAV[role] || NAV.member;
+  const user = session?.user;
+  const initials = (user?.full_name || user?.email || "W").slice(0, 1).toUpperCase();
+
+  const signOut = async () => {
+    await base44.auth.logout();
+    navigate("/login");
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {isMobile && <OpeningSplash />}
+
+      {/* Desktop sidebar */}
+      {!isMobile && (
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-slate-200 bg-white lg:flex">
+          <div className="flex h-20 items-center px-6">
+            <Link to={nav[0].to} aria-label="Wellbank home">
+              <Logo size="sm" />
+            </Link>
+          </div>
+          <nav className="flex-1 space-y-1 px-3">
+            {nav.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition",
+                    isActive
+                      ? "bg-[#FCE8F4] text-[#b10076]"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-secondary"
+                  )
+                }
+              >
+                <item.icon className="h-[18px] w-[18px]" />
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="border-t border-slate-100 p-3">
+            <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-xs font-bold text-white">
+                {initials}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-semibold text-secondary">
+                  {user?.full_name || user?.email}
+                </p>
+                <p className="truncate text-[11px] capitalize text-slate-400">{role} account</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={signOut}
+              className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-secondary"
+            >
+              <LogOut className="h-4 w-4" /> Sign out
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {/* Mobile header */}
+      {isMobile && (
+        <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 pt-safe backdrop-blur-xl">
+          <div className="flex h-14 items-center justify-between px-4">
+            <Link to={nav[0].to} aria-label="Wellbank home" className="flex items-center gap-2">
+              <LogoMark className="h-7 w-7" />
+              <span className="font-heading text-[15px] font-extrabold tracking-[-0.03em] text-secondary">
+                Wellbank
+              </span>
+            </Link>
+            <div className="flex items-center gap-1">
+              <NotificationsMenu email={user?.email} />
+              <Link
+                to={role === "member" ? "/app/profile" : role === "provider" ? "/provider/profile" : nav[0].to}
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-white"
+                aria-label="Account"
+              >
+                {initials}
+              </Link>
+            </div>
+          </div>
+        </header>
+      )}
+
+      <div className={cn(isMobile ? "" : "lg:pl-[248px]")}>
+        {!isMobile && (
+          <div className="sticky top-0 z-20 flex h-20 items-center justify-end gap-2 border-b border-slate-200/70 bg-white/70 px-8 backdrop-blur-xl">
+            <NotificationsMenu email={user?.email} />
+          </div>
+        )}
+        <main className={cn("mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8", isMobile && "pb-28")}>
+          <Outlet />
+        </main>
+      </div>
+
+      {/* Mobile bottom nav */}
+      {isMobile && (
+        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-1 pt-1.5 backdrop-blur-xl">
+          <div className="flex items-stretch justify-around">
+            {nav.slice(0, 5).map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    "flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[10px] font-semibold transition",
+                    isActive ? "text-[#b10076]" : "text-slate-400"
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <item.icon className={cn("h-[19px] w-[19px]", isActive && "text-[#F337A8]")} />
+                    <span className="truncate">{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+      )}
+    </div>
+  );
+}
+
+export { SESSION_KEY };

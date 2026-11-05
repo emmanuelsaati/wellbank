@@ -1,0 +1,147 @@
+{
+  "name": "Member",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string"
+    },
+    "full_name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "date_of_birth": {
+      "type": "string"
+    },
+    "gender": {
+      "type": "string",
+      "enum": [
+        "female",
+        "male",
+        "other",
+        "prefer_not_to_say"
+      ],
+      "enumColors": [
+        "pink",
+        "blue",
+        "purple",
+        "gray"
+      ]
+    },
+    "national_id": {
+      "type": "string"
+    },
+    "member_code": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "org_id": {
+      "type": "string"
+    },
+    "org_name": {
+      "type": "string"
+    },
+    "plan_id": {
+      "type": "string"
+    },
+    "plan_name": {
+      "type": "string"
+    },
+    "funding_type": {
+      "type": "string",
+      "enum": [
+        "employer",
+        "institution",
+        "member"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray"
+      ]
+    },
+    "employment_ref": {
+      "type": "string"
+    },
+    "effective_date": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "invited",
+        "pending",
+        "active",
+        "suspended",
+        "exited"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red",
+        "gray"
+      ]
+    },
+    "consent_terms": {
+      "type": "boolean"
+    },
+    "consent_privacy": {
+      "type": "boolean"
+    },
+    "consent_health_data": {
+      "type": "boolean"
+    },
+    "consent_marketing": {
+      "type": "boolean"
+    },
+    "consent_date": {
+      "type": "string"
+    },
+    "next_of_kin": {
+      "type": "string"
+    },
+    "next_of_kin_phone": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_email",
+    "full_name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

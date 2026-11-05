@@ -1,0 +1,123 @@
+{
+  "name": "Plan",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "audience": {
+      "type": "string",
+      "enum": [
+        "employer",
+        "individual",
+        "student"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "default": "NLe"
+    },
+    "monthly_price": {
+      "type": "number"
+    },
+    "annual_price": {
+      "type": "number"
+    },
+    "credit_grant": {
+      "type": "number"
+    },
+    "release": {
+      "type": "string",
+      "enum": [
+        "monthly",
+        "annual"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "credit_value_nle": {
+      "type": "number"
+    },
+    "waiting_period_days": {
+      "type": "number"
+    },
+    "service_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "credits": {
+            "type": "number"
+          },
+          "copay": {
+            "type": "number"
+          },
+          "annual_limit": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "version": {
+      "type": "number",
+      "default": 1
+    },
+    "effective_date": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "active",
+        "archived"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "red"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "code"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

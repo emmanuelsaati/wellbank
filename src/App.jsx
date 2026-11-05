@@ -1,12 +1,42 @@
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import Shell from '@/components/Shell';
+import Onboarding from '@/pages/Onboarding';
+import MemberHome from '@/pages/member/MemberHome';
+import MemberCredits from '@/pages/member/Credits';
+import Healthcare from '@/pages/member/Healthcare';
+import RequestCare from '@/pages/member/RequestCare';
+import MemberTransactions from '@/pages/member/Transactions';
+import TransactionDetail from '@/pages/member/TransactionDetail';
+import WellbankId from '@/pages/member/WellbankId';
+import MemberProfile from '@/pages/member/Profile';
+import ProviderHome from '@/pages/provider/ProviderHome';
+import VerifyMember from '@/pages/provider/VerifyMember';
+import ProviderRequests from '@/pages/provider/ProviderRequests';
+import ProviderProfile from '@/pages/provider/ProviderProfile';
+import EmployerHome from '@/pages/employer/EmployerHome';
+import EmployerMembers from '@/pages/employer/EmployerMembers';
+import EmployerContributions from '@/pages/employer/EmployerContributions';
+import EmployerReports from '@/pages/employer/EmployerReports';
+import AdminHome from '@/pages/admin/AdminHome';
+import AdminPlans from '@/pages/admin/AdminPlans';
+import AdminProviders from '@/pages/admin/AdminProviders';
+import AdminMembers from '@/pages/admin/AdminMembers';
+import AdminTransactions from '@/pages/admin/AdminTransactions';
+import AdminAudit from '@/pages/admin/AdminAudit';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 // Add page imports here
+import Landing from './pages/Landing';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -34,7 +64,43 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
-      {/* Add your page Route elements here */}
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+
+      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route element={<Shell />}>
+          <Route path="/app" element={<MemberHome />} />
+          <Route path="/app/credits" element={<MemberCredits />} />
+          <Route path="/app/healthcare" element={<Healthcare />} />
+          <Route path="/app/request-care" element={<RequestCare />} />
+          <Route path="/app/transactions" element={<MemberTransactions />} />
+          <Route path="/app/transactions/:id" element={<TransactionDetail />} />
+          <Route path="/app/id" element={<WellbankId />} />
+          <Route path="/app/profile" element={<MemberProfile />} />
+
+          <Route path="/provider" element={<ProviderHome />} />
+          <Route path="/provider/verify" element={<VerifyMember />} />
+          <Route path="/provider/requests" element={<ProviderRequests />} />
+          <Route path="/provider/profile" element={<ProviderProfile />} />
+
+          <Route path="/employer" element={<EmployerHome />} />
+          <Route path="/employer/members" element={<EmployerMembers />} />
+          <Route path="/employer/contributions" element={<EmployerContributions />} />
+          <Route path="/employer/reports" element={<EmployerReports />} />
+
+          <Route path="/admin" element={<AdminHome />} />
+          <Route path="/admin/plans" element={<AdminPlans />} />
+          <Route path="/admin/providers" element={<AdminProviders />} />
+          <Route path="/admin/members" element={<AdminMembers />} />
+          <Route path="/admin/transactions" element={<AdminTransactions />} />
+          <Route path="/admin/audit" element={<AdminAudit />} />
+        </Route>
+      </Route>
+
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

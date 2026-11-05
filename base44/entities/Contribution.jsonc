@@ -1,0 +1,126 @@
+{
+  "name": "Contribution",
+  "type": "object",
+  "properties": {
+    "reference": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "member_email": {
+      "type": "string"
+    },
+    "member_name": {
+      "type": "string"
+    },
+    "org_id": {
+      "type": "string"
+    },
+    "org_name": {
+      "type": "string"
+    },
+    "org_email": {
+      "type": "string"
+    },
+    "plan_id": {
+      "type": "string"
+    },
+    "plan_name": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string",
+      "default": "NLe"
+    },
+    "period": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "employer",
+        "member",
+        "salary_deduction"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "received",
+        "missed",
+        "reconciled"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "red",
+        "green"
+      ]
+    },
+    "due_date": {
+      "type": "string"
+    },
+    "paid_date": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "bank_transfer",
+        "mobile_money",
+        "salary_deduction",
+        "cash"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray",
+        "green"
+      ]
+    },
+    "credits_released": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "member_email",
+    "amount"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.org_email": "{{user.email}}"
+        },
+        {
+          "data.member_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

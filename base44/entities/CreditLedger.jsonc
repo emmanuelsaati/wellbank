@@ -1,0 +1,83 @@
+{
+  "name": "CreditLedger",
+  "type": "object",
+  "properties": {
+    "hpa_id": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "member_email": {
+      "type": "string"
+    },
+    "member_name": {
+      "type": "string"
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "grant",
+        "reserve",
+        "consume",
+        "release",
+        "reverse",
+        "expire"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "blue",
+        "gray",
+        "red",
+        "red"
+      ]
+    },
+    "credits": {
+      "type": "number"
+    },
+    "reference": {
+      "type": "string"
+    },
+    "service_request_id": {
+      "type": "string"
+    },
+    "service_label": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "actor_email": {
+      "type": "string"
+    },
+    "actor_role": {
+      "type": "string"
+    },
+    "rule_version": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "member_email",
+    "event",
+    "credits"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
