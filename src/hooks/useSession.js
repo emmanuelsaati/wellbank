@@ -9,18 +9,28 @@ async function loadSession() {
   const email = user?.email;
 
   const member = first(await base44.entities.Member.filter({ user_email: email }, { limit: 1 }));
-  const [hpa, provider, org] = await Promise.all([
+  const [hpa, provider, org, agent] = await Promise.all([
     first(await base44.entities.HealthPaymentAccount.filter({ member_email: email }, { limit: 1 })),
     first(await base44.entities.Provider.filter({ user_email: email }, { limit: 1 })),
     first(await base44.entities.Organization.filter({ contact_email: email }, { limit: 1 })),
+    first(await base44.entities.CommunityAgent.filter({ user_email: email }, { limit: 1 })),
   ]);
 
   const summary = member ? await ledgerSummary(email).catch(() => null) : null;
 
   const appRole =
-    user?.app_role || (user?.role === "admin" ? "admin" : provider?.status ? "provider" : "member");
+    user?.app_role ||
+    (user?.role === "admin"
+      ? "admin"
+      : agent
+        ? "agent"
+        : provider?.status
+          ? "provider"
+          : org
+            ? "employer"
+            : "member");
 
-  return { user, member, hpa, provider, org, summary, appRole };
+  return { user, member, hpa, provider, org, agent, summary, appRole };
 }
 
 export function useSession() {
@@ -35,5 +45,7 @@ export function homeForRole(role) {
   if (role === "admin") return "/admin";
   if (role === "provider") return "/provider";
   if (role === "employer") return "/employer";
+  if (role === "institution") return "/institution";
+  if (role === "agent") return "/agent";
   return "/app";
 }

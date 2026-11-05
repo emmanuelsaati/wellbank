@@ -21,6 +21,10 @@ import EmployerHome from '@/pages/employer/EmployerHome';
 import EmployerMembers from '@/pages/employer/EmployerMembers';
 import EmployerContributions from '@/pages/employer/EmployerContributions';
 import EmployerReports from '@/pages/employer/EmployerReports';
+import InstitutionHome from '@/pages/institution/InstitutionHome';
+import AgentHome from '@/pages/agent/AgentHome';
+import AgentPay from '@/pages/agent/AgentPay';
+import AgentTransactions from '@/pages/agent/AgentTransactions';
 import AdminHome from '@/pages/admin/AdminHome';
 import AdminPlans from '@/pages/admin/AdminPlans';
 import AdminProviders from '@/pages/admin/AdminProviders';
@@ -91,6 +95,15 @@ const AuthenticatedApp = () => {
           <Route path="/employer/members" element={<EmployerMembers />} />
           <Route path="/employer/contributions" element={<EmployerContributions />} />
           <Route path="/employer/reports" element={<EmployerReports />} />
+
+          <Route path="/institution" element={<InstitutionHome />} />
+          <Route path="/institution/students" element={<EmployerMembers />} />
+          <Route path="/institution/contributions" element={<EmployerContributions />} />
+          <Route path="/institution/reports" element={<EmployerReports />} />
+
+          <Route path="/agent" element={<AgentHome />} />
+          <Route path="/agent/pay" element={<AgentPay />} />
+          <Route path="/agent/transactions" element={<AgentTransactions />} />
 
           <Route path="/admin" element={<AdminHome />} />
           <Route path="/admin/plans" element={<AdminPlans />} />

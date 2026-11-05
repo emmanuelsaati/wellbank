@@ -19,6 +19,8 @@ import {
   LogOut,
   Inbox,
   ListChecks,
+  GraduationCap,
+  HandCoins,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
@@ -45,6 +47,17 @@ const NAV = {
     { to: "/employer/members", label: "People", icon: Users },
     { to: "/employer/contributions", label: "Contributions", icon: Banknote },
     { to: "/employer/reports", label: "Reports", icon: FileBarChart },
+  ],
+  institution: [
+    { to: "/institution", label: "Overview", icon: LayoutDashboard, end: true },
+    { to: "/institution/students", label: "Students", icon: GraduationCap },
+    { to: "/institution/contributions", label: "Fee funding", icon: Banknote },
+    { to: "/institution/reports", label: "Reports", icon: FileBarChart },
+  ],
+  agent: [
+    { to: "/agent", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/agent/pay", label: "Take payment", icon: HandCoins },
+    { to: "/agent/transactions", label: "Payments", icon: ReceiptText },
   ],
   admin: [
     { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
@@ -193,15 +206,28 @@ export default function Shell() {
   const isPlatformAdmin = session?.user?.role === "admin";
   if (role === "member" && !session?.member && !isPlatformAdmin) return <Navigate to="/onboarding" replace />;
 
-  const roleHome = role === "admin" ? "/admin" : role === "provider" ? "/provider" : role === "employer" ? "/employer" : "/app";
+  const roleHome =
+    role === "admin"
+      ? "/admin"
+      : role === "provider"
+        ? "/provider"
+        : role === "employer"
+          ? "/employer"
+          : role === "institution"
+            ? "/institution"
+            : role === "agent"
+              ? "/agent"
+              : "/app";
   if (role !== "member" && location.pathname.startsWith("/app")) {
     return <Navigate to={roleHome} replace />;
   }
-  if (role === "member" && /^\/(admin|employer|provider)/.test(location.pathname) && !isPlatformAdmin) {
+  if (role === "member" && /^\/(admin|employer|provider|institution|agent)/.test(location.pathname) && !isPlatformAdmin) {
     return <Navigate to="/app" replace />;
   }
   if (role === "provider" && !session?.provider) return <Navigate to="/onboarding" replace />;
   if (role === "employer" && !session?.org) return <Navigate to="/onboarding" replace />;
+  if (role === "institution" && !session?.org) return <Navigate to="/onboarding" replace />;
+  if (role === "agent" && !session?.agent) return <Navigate to="/onboarding" replace />;
 
   const baseNav = NAV[role] || NAV.member;
   const nav =

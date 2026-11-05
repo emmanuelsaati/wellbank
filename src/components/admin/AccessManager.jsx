@@ -11,7 +11,9 @@ import { toast } from "@/components/ui/use-toast";
 const PORTALS = [
   { value: "member", label: "Member portal" },
   { value: "employer", label: "Employer portal" },
+  { value: "institution", label: "School / university" },
   { value: "provider", label: "Provider portal" },
+  { value: "agent", label: "Community agent" },
 ];
 
 export default function AccessManager({ actor }) {

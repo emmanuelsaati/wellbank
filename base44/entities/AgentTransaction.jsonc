@@ -1,0 +1,152 @@
+{
+  "name": "AgentTransaction",
+  "type": "object",
+  "properties": {
+    "reference": {
+      "type": "string"
+    },
+    "agent_id": {
+      "type": "string"
+    },
+    "agent_email": {
+      "type": "string"
+    },
+    "agent_name": {
+      "type": "string"
+    },
+    "agent_code": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "cash_in",
+        "service_payment"
+      ],
+      "enumColors": [
+        "green",
+        "blue"
+      ]
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "member_email": {
+      "type": "string"
+    },
+    "member_name": {
+      "type": "string"
+    },
+    "member_code": {
+      "type": "string"
+    },
+    "provider_id": {
+      "type": "string"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "service_label": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "copay": {
+      "type": "number"
+    },
+    "credits": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string",
+      "default": "NLe"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "cash",
+        "mobile_money",
+        "bank_transfer"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "completed",
+        "failed",
+        "reversed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red",
+        "red"
+      ]
+    },
+    "service_request_id": {
+      "type": "string"
+    },
+    "transaction_id": {
+      "type": "string"
+    },
+    "receipt_number": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "agent_email",
+    "type",
+    "amount"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.agent_email": "{{user.email}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.agent_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

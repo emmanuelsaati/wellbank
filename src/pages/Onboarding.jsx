@@ -2,7 +2,16 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { UserRound, Building2, Stethoscope, ArrowRight, Loader2, Check } from "lucide-react";
+import {
+  UserRound,
+  Building2,
+  Stethoscope,
+  GraduationCap,
+  HandCoins,
+  ArrowRight,
+  Loader2,
+  Check,
+} from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession } from "@/hooks/useSession";
 import { money, makeMemberCode, randomCode, logEvent, notify } from "@/lib/wb";
@@ -22,7 +31,9 @@ import {
 
 const ROLES = [
   { id: "member", label: "My own healthcare", body: "Open a Health Payment Account for yourself.", icon: UserRound },
-  { id: "employer", label: "I manage an organisation", body: "Sponsor cover for your staff or students.", icon: Building2 },
+  { id: "employer", label: "I manage an employer", body: "Sponsor cover for your staff.", icon: Building2 },
+  { id: "institution", label: "A school or university", body: "Sponsor cover for your students.", icon: GraduationCap },
+  { id: "agent", label: "I'm a community agent", body: "Collect payments and pay for members.", icon: HandCoins },
   { id: "provider", label: "I'm a healthcare provider", body: "Verify members and submit service requests.", icon: Stethoscope },
 ];
 
@@ -73,6 +84,8 @@ export default function Onboarding() {
     contact_phone: "",
     address: "",
     province: "Western Area",
+    community: "",
+    region: "Western Area",
     provider_name: "",
     provider_type: "clinic",
     branch_name: "",
@@ -238,6 +251,70 @@ export default function Onboarding() {
     navigate("/employer", { replace: true });
   };
 
+  const submitInstitution = async () => {
+    if (!form.org_name.trim()) {
+      setError("Enter your school or university's name.");
+      return;
+    }
+    const plan = plans.find((p) => p.id === form.plan_id);
+    const org = await base44.entities.Organization.create({
+      name: form.org_name,
+      type: form.org_type,
+      contact_email: user.email,
+      contact_name: form.contact_name,
+      contact_phone: form.contact_phone,
+      address: form.address,
+      city: form.city,
+      enrollment_code: randomCode(6),
+      plan_id: plan?.id || "",
+      plan_name: plan?.name || "",
+      contribution_schedule: "monthly",
+      per_member_contribution: plan?.monthly_price || 0,
+      status: "pending",
+    });
+    await base44.auth.updateMe({ app_role: "institution", org_id: org.id, onboarded: true });
+    await logEvent({
+      actor: { ...user, app_role: "institution" },
+      action: "institution.registered",
+      entity: "Organization",
+      entityId: org.id,
+      details: `${form.org_name} registered for student sponsorship`,
+      severity: "warning",
+    });
+    navigate("/institution", { replace: true });
+  };
+
+  const submitAgent = async () => {
+    if (!form.full_name.trim() || !form.phone.trim()) {
+      setError("Enter your name and a phone number so members can reach you.");
+      return;
+    }
+    await base44.entities.CommunityAgent.create({
+      user_email: user.email,
+      full_name: form.full_name,
+      phone: form.phone,
+      agent_code: `AGT-${randomCode(6)}`,
+      community: form.community,
+      city: form.city,
+      region: form.region,
+      float_balance: 0,
+      commission_pct: 2,
+      total_collected: 0,
+      total_processed: 0,
+      members_served: 0,
+      status: "active",
+    });
+    await base44.auth.updateMe({ app_role: "agent", phone: form.phone, onboarded: true });
+    await logEvent({
+      actor: { ...user, app_role: "agent" },
+      action: "agent.registered",
+      entity: "CommunityAgent",
+      entityId: user.email,
+      details: `${form.full_name} registered as a community agent in ${form.city || form.region}`,
+    });
+    navigate("/agent", { replace: true });
+  };
+
   const submitProvider = async () => {
     if (!form.provider_name.trim()) {
       setError("Enter your facility's name.");
@@ -277,6 +354,8 @@ export default function Onboarding() {
     try {
       if (role === "member") await submitMember();
       else if (role === "employer") await submitEmployer();
+      else if (role === "institution") await submitInstitution();
+      else if (role === "agent") await submitAgent();
       else await submitProvider();
       window.location.reload();
     } catch (err) {
@@ -462,6 +541,101 @@ export default function Onboarding() {
                 <Button onClick={submit} disabled={saving} className="h-12 w-full bg-[#F337A8] text-sm font-semibold hover:bg-[#d92a93]">
                   {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                   Register organisation
+                </Button>
+              </div>
+            )}
+
+            {role === "institution" && (
+              <div className="mt-5 space-y-6">
+                <div>
+                  <h1 className="font-heading text-2xl font-extrabold tracking-[-0.03em] text-secondary">
+                    Register your school or university
+                  </h1>
+                  <p className="mt-1 text-sm text-slate-500">
+                    One student plan covers everyone you sponsor. You fund it each month or term.
+                  </p>
+                </div>
+                <div className="wb-card grid gap-4 p-5 sm:grid-cols-2">
+                  <Field label="Institution name"><Input value={form.org_name} onChange={(e) => set("org_name", e.target.value)} className="h-11" /></Field>
+                  <Field label="Type">
+                    <Select value={form.org_type === "employer" ? "university" : form.org_type} onValueChange={(v) => set("org_type", v)}>
+                      <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="university">University</SelectItem>
+                        <SelectItem value="institution">School / college</SelectItem>
+                        <SelectItem value="ngo">NGO / foundation</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                  <Field label="Contact name"><Input value={form.contact_name} onChange={(e) => set("contact_name", e.target.value)} className="h-11" /></Field>
+                  <Field label="Contact phone"><Input value={form.contact_phone} onChange={(e) => set("contact_phone", e.target.value)} className="h-11" /></Field>
+                  <Field label="City"><Input value={form.city} onChange={(e) => set("city", e.target.value)} className="h-11" /></Field>
+                  <Field label="Address"><Input value={form.address} onChange={(e) => set("address", e.target.value)} className="h-11" /></Field>
+                  <div className="sm:col-span-2">
+                    <Field label="Student plan">
+                      <Select value={form.plan_id} onValueChange={(v) => set("plan_id", v)}>
+                        <SelectTrigger className="h-11"><SelectValue placeholder="Select a student plan" /></SelectTrigger>
+                        <SelectContent>
+                          {(plans.some((p) => p.audience === "student")
+                            ? plans.filter((p) => p.audience === "student")
+                            : plans.filter((p) => p.audience !== "employer")
+                          ).map((p) => (
+                            <SelectItem key={p.id} value={p.id}>
+                              {p.name} — {money(p.monthly_price, p.currency)} per student/month
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  </div>
+                </div>
+                <p className="rounded-lg bg-amber-50 px-4 py-3 text-[11px] leading-relaxed text-amber-800">
+                  A Wellbank officer verifies your institution before student cover activates. You get an enrolment
+                  code immediately so you can start building your student roster.
+                </p>
+                <Button onClick={submit} disabled={saving} className="h-12 w-full bg-[#F337A8] text-sm font-semibold hover:bg-[#d92a93]">
+                  {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  Register institution
+                </Button>
+              </div>
+            )}
+
+            {role === "agent" && (
+              <div className="mt-5 space-y-6">
+                <div>
+                  <h1 className="font-heading text-2xl font-extrabold tracking-[-0.03em] text-secondary">
+                    Become a community agent
+                  </h1>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Use your own agent account to receive payments for members and pay providers on their behalf.
+                  </p>
+                </div>
+                <div className="wb-card grid gap-4 p-5 sm:grid-cols-2">
+                  <Field label="Your name"><Input value={form.full_name} onChange={(e) => set("full_name", e.target.value)} className="h-11" /></Field>
+                  <Field label="Phone number"><Input value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+232 …" className="h-11" /></Field>
+                  <Field label="Community you serve"><Input value={form.community} onChange={(e) => set("community", e.target.value)} placeholder="e.g. Kroo Bay" className="h-11" /></Field>
+                  <Field label="City / town"><Input value={form.city} onChange={(e) => set("city", e.target.value)} className="h-11" /></Field>
+                  <div className="sm:col-span-2">
+                    <Field label="Region">
+                      <Select value={form.region} onValueChange={(v) => set("region", v)}>
+                        <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Western Area">Western Area</SelectItem>
+                          <SelectItem value="Northern Province">Northern Province</SelectItem>
+                          <SelectItem value="Southern Province">Southern Province</SelectItem>
+                          <SelectItem value="Eastern Province">Eastern Province</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  </div>
+                </div>
+                <p className="rounded-lg bg-slate-50 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
+                  Cash you collect is tracked as your float and every receipt is issued to the member's own account.
+                  You earn a 2% commission on collections, which Wellbank reconciles with you.
+                </p>
+                <Button onClick={submit} disabled={saving} className="h-12 w-full bg-[#F337A8] text-sm font-semibold hover:bg-[#d92a93]">
+                  {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  Create my agent account
                 </Button>
               </div>
             )}
