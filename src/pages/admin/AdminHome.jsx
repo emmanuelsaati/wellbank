@@ -5,10 +5,13 @@ import { Users, Stethoscope, Building2, ReceiptText, ArrowRight, Wallet, ShieldA
 import { base44 } from "@/api/base44Client";
 import { hc, money, fmtDate } from "@/lib/wb";
 import { PageHeader, SectionHeading, EmptyState } from "@/components/PageBits";
+import AccessManager from "@/components/admin/AccessManager";
+import { useSession } from "@/hooks/useSession";
 import MetricCard from "@/components/MetricCard";
 import StatusPill from "@/components/StatusPill";
 
 export default function AdminHome() {
+  const { data: session } = useSession();
   const { data } = useQuery({
     queryKey: ["wb-admin-overview"],
     queryFn: async () => {
@@ -110,6 +113,11 @@ export default function AdminHome() {
           </p>
           <p className="mt-1 text-[11px] text-slate-500">{txs.length} transactions</p>
         </div>
+      </div>
+
+      <div className="space-y-3">
+        <SectionHeading title="General dashboard access" body="Change your own access and everyone else's in one place." />
+        <AccessManager actor={session?.user} />
       </div>
     </div>
   );
