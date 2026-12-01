@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { useNavigate } from "react-router-dom";
 import { useSession } from "@/hooks/useSession";
 import { fmtDate, logEvent } from "@/lib/wb";
+import { normalizePhone } from "@/lib/phone";
 import { PageHeader } from "@/components/PageBits";
 import StatusPill from "@/components/StatusPill";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,10 @@ export default function Profile() {
   });
 
   const save = async () => {
-    await base44.entities.Member.update(member.id, form);
+    await base44.entities.Member.update(member.id, {
+      ...form,
+      phone_normalized: normalizePhone(form.phone),
+    });
     await logEvent({
       actor: session.user,
       action: "member.profile_updated",

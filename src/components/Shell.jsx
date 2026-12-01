@@ -26,6 +26,7 @@ import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
 import { fetchNotifications, markAllNotificationsRead } from "@/lib/notify";
 import Logo, { LogoMark } from "@/components/Logo";
+import LaunchSplash from "@/components/LaunchSplash";
 import { cn } from "@/lib/utils";
 
 const NAV = {
@@ -92,30 +93,15 @@ function OpeningSplash() {
   });
   useEffect(() => {
     if (!show) return;
-    const t = setTimeout(() => {
-      setShow(false);
-      try {
-        sessionStorage.setItem("wb-opened", "1");
-      } catch {
-        /* ignore */
-      }
-    }, 1150);
-    return () => clearTimeout(t);
+    try {
+      sessionStorage.setItem("wb-opened", "1");
+    } catch {
+      /* ignore */
+    }
   }, [show]);
 
   if (!show) return null;
-  return (
-    <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#0B0F19] text-white">
-      <div className="relative flex items-center justify-center">
-        <span className="wb-ring absolute h-24 w-24 rounded-full border border-[#F337A8]/60" />
-        <LogoMark className="h-16 w-16" />
-      </div>
-      <p className="mt-6 font-heading text-sm font-bold uppercase tracking-[0.32em] text-white/70">
-        Wellbank
-      </p>
-      <p className="mt-1 text-[11px] text-white/35">Opening your Health Payment Account</p>
-    </div>
-  );
+  return <LaunchSplash onDone={() => setShow(false)} />;
 }
 
 function NotificationsMenu({ email }) {
@@ -245,7 +231,7 @@ export default function Shell() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {isMobile && <OpeningSplash />}
+      <OpeningSplash />
 
       {/* Desktop sidebar */}
       {!isMobile && (

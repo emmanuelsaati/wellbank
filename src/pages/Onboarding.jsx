@@ -15,6 +15,7 @@ import {
 import { base44 } from "@/api/base44Client";
 import { useSession } from "@/hooks/useSession";
 import { money, makeMemberCode, randomCode, logEvent, notify } from "@/lib/wb";
+import { normalizePhone } from "@/lib/phone";
 import Logo from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +49,14 @@ const CATEGORIES = [
   "Optical care",
 ];
 
+function pendingPhone() {
+  try {
+    return sessionStorage.getItem("wb-phone") || "";
+  } catch {
+    return "";
+  }
+}
+
 export default function Onboarding() {
   const navigate = useNavigate();
   const { data: session } = useSession();
@@ -66,7 +75,7 @@ export default function Onboarding() {
 
   const [form, setForm] = useState({
     full_name: user?.full_name || "",
-    phone: user?.phone || "",
+    phone: user?.phone || pendingPhone(),
     date_of_birth: "",
     gender: "prefer_not_to_say",
     city: "Freetown",
@@ -126,6 +135,7 @@ export default function Onboarding() {
       user_email: user.email,
       full_name: form.full_name,
       phone: form.phone,
+      phone_normalized: normalizePhone(form.phone),
       date_of_birth: form.date_of_birth,
       gender: form.gender,
       city: form.city,
@@ -293,6 +303,7 @@ export default function Onboarding() {
       user_email: user.email,
       full_name: form.full_name,
       phone: form.phone,
+      phone_normalized: normalizePhone(form.phone),
       agent_code: `AGT-${randomCode(6)}`,
       community: form.community,
       city: form.city,

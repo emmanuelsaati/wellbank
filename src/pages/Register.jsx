@@ -5,15 +5,17 @@ import { continueMfa, loginWithGoogle } from "@/lib/authMfa";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { UserPlus, Mail, Lock, Loader2 } from "lucide-react";
+import { UserPlus, Mail, Lock, Loader2, Phone } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { normalizePhone } from "@/lib/phone";
 
 export default function Register() {
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
@@ -29,8 +31,19 @@ export default function Register() {
       setError("Passwords do not match");
       return;
     }
+    if (normalizePhone(phone).length < 9) {
+      setError("Enter your mobile number, for example 076 123 456");
+      return;
+    }
     setLoading(true);
     try {
+      // The number is kept so the person can sign in with it and so their
+      // member profile opens already filled in.
+      try {
+        sessionStorage.setItem("wb-phone", phone.trim());
+      } catch {
+        /* ignore */
+      }
       await base44.auth.register({ email, password });
       setShowOtp(true);
     } catch (err) {
@@ -50,10 +63,13 @@ export default function Register() {
         await continueMfa(result, safeReturnTo()).catch(() => window.location.assign(loginPath));
         return;
       }
-      if (result?.access_token) {
-        base44.auth.setToken(result.access_token);
+      // Account created: hand over to the app launch screen, then the sign-in page.
+      try {
+        sessionStorage.removeItem("wb-opened");
+      } catch {
+        /* ignore */
       }
-      window.location.href = safeReturnTo();
+      window.location.href = "/login?verified=1&email=" + encodeURIComponent(email);
     } catch (err) {
       setError(err.message || "Invalid verification code");
     } finally {
@@ -191,6 +207,30 @@ export default function Register() {
               required
             />
           </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            The email is only used to send your one-time code. After that you can sign in with your phone number.
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="phone">Mobile number</Label>
+          <div className="relative">
+            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
+            <Input
+              id="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="076 123 456"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="pl-10 h-12"
+              required
+            />
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            No email of your own? A community agent can open the account with you using their email — you keep signing
+            in with this number.
+          </p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>

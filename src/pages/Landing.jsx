@@ -14,20 +14,6 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import Logo from "@/components/Logo";
-import MobileEntry from "@/pages/MobileEntry";
-
-const useIsMobile = () => {
-  const [mobile, setMobile] = useState(
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)").matches : false
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const onChange = (e) => setMobile(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return mobile;
-};
 
 const steps = [
   {
@@ -48,7 +34,6 @@ const steps = [
 ];
 
 export default function Landing() {
-  const isMobile = useIsMobile();
   const [session, setSession] = useState({ checked: false, authed: false });
 
   useEffect(() => {
@@ -70,20 +55,19 @@ export default function Landing() {
     );
   }
   if (session.authed) return <Navigate to="/app" replace />;
-  if (isMobile) return <MobileEntry />;
 
   return (
-    <div className="min-h-screen bg-white text-secondary">
+    <div className="min-h-screen overflow-x-hidden bg-white text-secondary">
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-20 max-w-[1180px] items-center justify-between px-8">
+        <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between px-4 sm:h-20 sm:px-8">
           <Logo size="md" />
-          <nav className="flex items-center gap-8 text-sm font-medium text-slate-600">
+          <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
             <a href="#how" className="transition hover:text-secondary">How it works</a>
             <a href="#plans" className="transition hover:text-secondary">Plans</a>
             <a href="#for-organisations" className="transition hover:text-secondary">For organisations</a>
           </nav>
-          <div className="flex items-center gap-3">
-            <Link to="/login" className="rounded-lg px-4 py-2.5 text-sm font-semibold text-secondary transition hover:bg-slate-100">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link to="/login" className="rounded-lg px-3 py-2.5 text-sm font-semibold text-secondary transition hover:bg-slate-100 sm:px-4">
               Sign in
             </Link>
             <Link
@@ -98,7 +82,7 @@ export default function Landing() {
 
       {/* Hero */}
       <section className="wb-grid-bg relative overflow-hidden">
-        <div className="mx-auto grid max-w-[1180px] gap-16 px-8 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-28">
+        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 sm:gap-16 sm:px-8 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-28">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -107,12 +91,12 @@ export default function Landing() {
             <span className="inline-flex items-center gap-2 rounded-full border border-[#F337A8]/25 bg-[#FCE8F4] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#b10076]">
               Health financing · Sierra Leone
             </span>
-            <h1 className="mt-6 font-heading text-[3.4rem] font-extrabold leading-[1.02] tracking-[-0.04em]">
+            <h1 className="mt-5 font-heading text-[2.45rem] font-extrabold leading-[1.03] tracking-[-0.04em] sm:mt-6 sm:text-[3.4rem] sm:leading-[1.02]">
               Healthcare shouldn't
               <br />
               wait for <span className="text-[#F337A8]">payday.</span>
             </h1>
-            <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-slate-600">
+            <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-slate-600 sm:mt-6 sm:text-lg">
               Wellbank gives workers, students and families a Health Payment Account — funded by an
               employer, an institution or yourself — with Health Credits you can use at verified
               healthcare providers.
@@ -120,13 +104,13 @@ export default function Landing() {
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 to="/register"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#F337A8] px-6 py-4 text-sm font-semibold text-white shadow-[0_16px_36px_-16px_rgba(243,55,168,0.95)] transition hover:bg-[#d92a93]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F337A8] px-6 py-4 text-sm font-semibold text-white shadow-[0_16px_36px_-16px_rgba(243,55,168,0.95)] transition hover:bg-[#d92a93] sm:w-auto"
               >
                 Open your account <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#how"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-6 py-4 text-sm font-semibold text-secondary transition hover:border-slate-400"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 px-6 py-4 text-sm font-semibold text-secondary transition hover:border-slate-400 sm:w-auto"
               >
                 See how it works
               </a>
@@ -206,11 +190,11 @@ export default function Landing() {
       </section>
 
       {/* How it works */}
-      <section id="how" className="border-y border-slate-200 bg-slate-50/60 py-20">
-        <div className="mx-auto max-w-[1180px] px-8">
+      <section id="how" className="border-y border-slate-200 bg-slate-50/60 py-14 sm:py-20">
+        <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#b10076]">How it works</p>
-            <h2 className="mt-3 font-heading text-4xl font-bold tracking-[-0.03em]">
+            <h2 className="mt-3 font-heading text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
               Three steps between you and care
             </h2>
           </div>
@@ -234,12 +218,12 @@ export default function Landing() {
       </section>
 
       {/* Plans */}
-      <section id="plans" className="py-20">
-        <div className="mx-auto max-w-[1180px] px-8">
+      <section id="plans" className="py-14 sm:py-20">
+        <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-xl">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#b10076]">Plans</p>
-              <h2 className="mt-3 font-heading text-4xl font-bold tracking-[-0.03em]">
+              <h2 className="mt-3 font-heading text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
                 Benefits in plain language
               </h2>
               <p className="mt-3 text-slate-600">
@@ -256,11 +240,11 @@ export default function Landing() {
       </section>
 
       {/* Organisations */}
-      <section id="for-organisations" className="wb-navy py-20">
-        <div className="mx-auto grid max-w-[1180px] gap-12 px-8 lg:grid-cols-2 lg:items-center">
+      <section id="for-organisations" className="wb-navy py-14 sm:py-20">
+        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-12">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#ffafd3]">For organisations</p>
-            <h2 className="mt-3 font-heading text-4xl font-bold tracking-[-0.03em] text-white">
+            <h2 className="mt-3 font-heading text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
               Sponsor cover for your team
             </h2>
             <p className="mt-4 max-w-xl leading-relaxed text-white/60">
@@ -301,7 +285,7 @@ export default function Landing() {
       </section>
 
       <footer className="border-t border-slate-200 bg-white py-12">
-        <div className="mx-auto flex max-w-[1180px] flex-col gap-8 px-8 md:flex-row md:items-start md:justify-between">
+        <div className="mx-auto flex max-w-[1180px] flex-col gap-8 px-5 sm:px-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
             <Logo size="sm" />
             <p className="mt-4 text-xs leading-relaxed text-slate-500">
@@ -309,7 +293,7 @@ export default function Landing() {
               company and does not provide medical diagnosis.
             </p>
           </div>
-          <div className="flex gap-16 text-sm">
+          <div className="flex gap-10 text-sm sm:gap-16">
             <div className="space-y-2.5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Product</p>
               <a href="#how" className="block text-slate-600 hover:text-secondary">How it works</a>
@@ -323,7 +307,7 @@ export default function Landing() {
             </div>
           </div>
         </div>
-        <div className="mx-auto mt-10 max-w-[1180px] px-8 text-[11px] text-slate-400">
+        <div className="mx-auto mt-10 max-w-[1180px] px-5 text-[11px] text-slate-400 sm:px-8">
           © {new Date().getFullYear()} Wellbank · Freetown, Sierra Leone
         </div>
       </footer>

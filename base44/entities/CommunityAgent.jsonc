@@ -11,6 +11,9 @@
     "phone": {
       "type": "string"
     },
+    "phone_normalized": {
+      "type": "string"
+    },
     "agent_code": {
       "type": "string"
     },
