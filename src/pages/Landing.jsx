@@ -65,6 +65,7 @@ export default function Landing() {
             <a href="#how" className="transition hover:text-secondary">How it works</a>
             <a href="#plans" className="transition hover:text-secondary">Plans</a>
             <a href="#for-organisations" className="transition hover:text-secondary">For organisations</a>
+            <Link to="/agents" className="transition hover:text-secondary">Find an agent</Link>
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
             <Link to="/login" className="rounded-lg px-3 py-2.5 text-sm font-semibold text-secondary transition hover:bg-slate-100 sm:px-4">
@@ -304,6 +305,7 @@ export default function Landing() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Account</p>
               <Link to="/login" className="block text-slate-600 hover:text-secondary">Sign in</Link>
               <Link to="/register" className="block text-slate-600 hover:text-secondary">Create account</Link>
+              <Link to="/agents" className="block text-slate-600 hover:text-secondary">Find a community agent</Link>
             </div>
           </div>
         </div>

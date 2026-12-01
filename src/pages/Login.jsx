@@ -208,7 +208,11 @@ export default function Login() {
                 />
               </div>
               <p className="text-[11px] leading-relaxed text-muted-foreground">
-                Use the number on your Wellbank account. No email? A community agent can open an account with you.
+                Use the number on your Wellbank account. No email?{" "}
+                <Link to="/agents" className="font-medium text-primary hover:underline">
+                  Find a community agent
+                </Link>{" "}
+                who can open an account with you.
               </p>
             </div>
           )}

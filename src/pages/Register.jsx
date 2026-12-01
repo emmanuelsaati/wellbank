@@ -228,8 +228,11 @@ export default function Register() {
             />
           </div>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            No email of your own? A community agent can open the account with you using their email — you keep signing
-            in with this number.
+            No email of your own?{" "}
+            <Link to="/agents" className="font-medium text-primary hover:underline">
+              Find a community agent
+            </Link>{" "}
+            who can open the account with you — you keep signing in with this number.
           </p>
         </div>
         <div className="space-y-2">
