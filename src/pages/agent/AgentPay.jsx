@@ -5,6 +5,7 @@ import { Search, ShieldCheck, UserRound, Loader2, HandCoins, Wallet } from "luci
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
 import { first, ledgerSummary, hc } from "@/lib/wb";
+import { normalizePhone, phoneTail, phoneMatches } from "@/lib/phone";
 import { PageHeader, EmptyState } from "@/components/PageBits";
 import StatusPill from "@/components/StatusPill";
 import ServicePayment from "@/components/agent/ServicePayment";
@@ -31,11 +32,25 @@ export default function AgentPay() {
     setBusy(true);
     setError("");
     try {
-      const query = q.includes("@") ? { user_email: q.toLowerCase() } : { member_code: q.toUpperCase() };
-      const m = first(await base44.entities.Member.filter(query, { limit: 1 }));
+      let m = null;
+      if (q.includes("@")) {
+        m = first(await base44.entities.Member.filter({ user_email: q.toLowerCase() }, { limit: 1 }));
+      } else if (q.replace(/\D/g, "").length >= 7) {
+        const target = normalizePhone(q);
+        m = first(await base44.entities.Member.filter({ phone_normalized: target }, { limit: 1 }));
+        if (!m) {
+          // Older records only hold the number as it was typed.
+          const loose = await base44.entities.Member.filter({ phone: { $regex: phoneTail(q) } }, { limit: 10 });
+          m = (Array.isArray(loose) ? loose : loose?.items || []).find((row) =>
+            phoneMatches(row.phone, target)
+          ) || null;
+        }
+      } else {
+        m = first(await base44.entities.Member.filter({ member_code: q.toUpperCase() }, { limit: 1 }));
+      }
       if (!m) {
         setFound(null);
-        setError("No member found with that code. Check the Wellbank ID and try again.");
+        setError("No member found with that Wellbank ID, email or phone number. Check it and try again.");
         return;
       }
       const hpa = first(
@@ -87,7 +102,9 @@ export default function AgentPay() {
 
       <div className="wb-card p-4 sm:p-5">
         <p className="text-[12.5px] font-semibold text-secondary">Find the member</p>
-        <p className="mt-0.5 text-[11px] text-slate-500">Enter their Wellbank ID (HPA-SL-…) or their email address.</p>
+        <p className="mt-0.5 text-[11px] text-slate-500">
+          Enter their Wellbank ID (HPA-SL-…), email address or mobile number.
+        </p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -95,7 +112,7 @@ export default function AgentPay() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && verify()}
-              placeholder="HPA-SL-XXXXXX"
+              placeholder="HPA-SL-XXXXXX, email or 076 123 456"
               className="h-11 pl-9 uppercase"
             />
           </div>

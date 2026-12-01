@@ -82,7 +82,7 @@ export default function AgentHome() {
         <div className="wb-card p-5">
           <SectionHeading
             title="Take a payment"
-            body="Look up a member by their Wellbank code or email, then collect cash or pay a provider for them."
+            body="Look up a member by their Wellbank code, email or phone number, then collect cash or pay a provider for them."
           />
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <Link
