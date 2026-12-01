@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-
-const LOGO =
-  "https://base44.app/api/apps/6aebee77293141d4f4d14eff/files/mp/public/6aebee77293141d4f4d14eff/75f67c91ef21414f1ead8ba58b37cdcb_wellbank-logo.png";
+import { LOGO_URL } from "@/lib/brand";
 
 /**
  * Native-style launch screen: the Wellbank lock-up rises out of black,
@@ -38,7 +36,7 @@ export default function LaunchSplash({ onDone, duration = 2100 }) {
           transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.img
-          src={LOGO}
+          src={LOGO_URL}
           alt="Wellbank"
           className="relative w-[230px] max-w-[68vw] select-none"
           initial={{ opacity: 0, scale: 0.88, filter: "blur(12px)" }}

@@ -25,7 +25,7 @@ import {
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
 import { fetchNotifications, markAllNotificationsRead } from "@/lib/notify";
-import Logo, { LogoMark } from "@/components/Logo";
+import { LOGO_URL } from "@/lib/brand";
 import LaunchSplash from "@/components/LaunchSplash";
 import { cn } from "@/lib/utils";
 
@@ -237,8 +237,8 @@ export default function Shell() {
       {!isMobile && (
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-slate-200 bg-white lg:flex">
           <div className="flex h-20 items-center px-6">
-            <Link to={nav[0].to} aria-label="Wellbank home">
-              <Logo size="sm" />
+            <Link to={nav[0].to} aria-label="Wellbank home" className="block">
+              <img src={LOGO_URL} alt="Wellbank" className="h-9 w-auto rounded-md" draggable={false} />
             </Link>
           </div>
           <nav className="flex-1 space-y-1 px-3">
@@ -288,11 +288,8 @@ export default function Shell() {
       {isMobile && (
         <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 pt-safe backdrop-blur-xl">
           <div className="flex h-14 items-center justify-between px-4">
-            <Link to={nav[0].to} aria-label="Wellbank home" className="flex items-center gap-2">
-              <LogoMark className="h-7 w-7" />
-              <span className="font-heading text-[15px] font-extrabold tracking-[-0.03em] text-secondary">
-                Wellbank
-              </span>
+            <Link to={nav[0].to} aria-label="Wellbank home" className="flex items-center">
+              <img src={LOGO_URL} alt="Wellbank" className="h-8 w-auto rounded" draggable={false} />
             </Link>
             <div className="flex items-center gap-1">
               <NotificationsMenu email={user?.email} />
