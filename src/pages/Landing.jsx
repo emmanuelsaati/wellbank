@@ -61,7 +61,7 @@ export default function Landing() {
     <div className="min-h-screen overflow-x-hidden bg-white text-secondary">
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between px-4 sm:h-20 sm:px-8">
-          <img src={LOGO_URL} alt="Wellbank" className="h-9 w-auto sm:h-11" draggable={false} />
+          <img src={LOGO_URL} alt="Wellbank" className="h-7 w-auto sm:h-9" draggable={false} />
           <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
             <a href="#how" className="transition hover:text-secondary">How it works</a>
             <a href="#plans" className="transition hover:text-secondary">Plans</a>
