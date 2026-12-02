@@ -1,6 +1,8 @@
-import React from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Wallet, Info } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Wallet, Info, Plus } from "lucide-react";
+import MobileMoneyDialog from "@/components/money/MobileMoneyDialog";
+import { Button } from "@/components/ui/button";
 import { base44 } from "@/api/base44Client";
 import { useSession } from "@/hooks/useSession";
 import { hc, fmtDateTime, humanStatus } from "@/lib/wb";
@@ -21,6 +23,17 @@ export default function Credits() {
   const hpa = session?.hpa;
   const summary = session?.summary || { available: 0, reserved: 0, used: 0, granted: 0 };
   const email = session?.user?.email;
+  const queryClient = useQueryClient();
+  const [payOpen, setPayOpen] = useState(false);
+
+  // Reconcile any mobile money payment that completed while the app was closed.
+  useEffect(() => {
+    if (!email) return;
+    base44.functions
+      .invoke("monime", { action: "refreshPending" })
+      .then(() => queryClient.invalidateQueries())
+      .catch(() => {});
+  }, [email]);
 
   const { data: ledger = [], isLoading } = useQuery({
     queryKey: ["wb-ledger", email],
@@ -48,6 +61,18 @@ export default function Credits() {
         eyebrow="Health Credits"
         title="Your credit wallet"
         body="Health Credits are benefit units on your plan, not money. Every movement is recorded in your ledger."
+        action={
+          <Button onClick={() => setPayOpen(true)} className="bg-[#F337A8] hover:bg-[#d92a93]">
+            <Plus className="h-4 w-4" /> Add funds
+          </Button>
+        }
+      />
+
+      <MobileMoneyDialog
+        open={payOpen}
+        onOpenChange={setPayOpen}
+        purpose="member_topup"
+        onPaid={() => queryClient.invalidateQueries()}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { HandCoins, Wallet, ReceiptText, ArrowRight, ShieldAlert, Users } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { HandCoins, Wallet, ReceiptText, ArrowRight, ShieldAlert, Users, Plus, ArrowDownToLine } from "lucide-react";
+import MobileMoneyDialog from "@/components/money/MobileMoneyDialog";
+import PayoutDialog from "@/components/money/PayoutDialog";
 import { base44 } from "@/api/base44Client";
 import { useSession } from "@/hooks/useSession";
 import { hc, money, fmtDateTime } from "@/lib/wb";
@@ -13,6 +15,18 @@ import { Button } from "@/components/ui/button";
 export default function AgentHome() {
   const { data: session } = useSession();
   const agent = session?.agent;
+  const queryClient = useQueryClient();
+  const [topUpOpen, setTopUpOpen] = useState(false);
+  const [payoutOpen, setPayoutOpen] = useState(false);
+
+  // Reconcile mobile money payments and payouts that finished while away.
+  useEffect(() => {
+    if (!agent?.user_email) return;
+    base44.functions
+      .invoke("monime", { action: "refreshPending" })
+      .then(() => queryClient.invalidateQueries())
+      .catch(() => {});
+  }, [agent?.user_email]);
 
   const { data: txs = [] } = useQuery({
     queryKey: ["wb-agent-tx", agent?.user_email],
@@ -135,6 +149,33 @@ export default function AgentHome() {
             All payments <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
+      </div>
+
+      <div className="wb-card p-5">
+        <SectionHeading
+          title="Mobile money"
+          body="Top up your float with Orange Money or Africell Money, or send your balance to a wallet or bank account."
+        />
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button onClick={() => setTopUpOpen(true)} className="bg-[#F337A8] hover:bg-[#d92a93]">
+            <Plus className="h-4 w-4" /> Top up float
+          </Button>
+          <Button variant="outline" onClick={() => setPayoutOpen(true)}>
+            <ArrowDownToLine className="h-4 w-4" /> Withdraw
+          </Button>
+        </div>
+        <MobileMoneyDialog
+          open={topUpOpen}
+          onOpenChange={setTopUpOpen}
+          purpose="agent_float"
+          onPaid={() => queryClient.invalidateQueries()}
+        />
+        <PayoutDialog
+          open={payoutOpen}
+          onOpenChange={setPayoutOpen}
+          floatBalance={agent.float_balance || 0}
+          onSent={() => queryClient.invalidateQueries()}
+        />
       </div>
 
       <div>
