@@ -35,15 +35,19 @@ export default function LaunchSplash({ onDone, duration = 2100 }) {
           animate={{ scale: [0.85, 1.2, 0.95], opacity: [0.35, 0.75, 0.45] }}
           transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
         />
-        <motion.img
-          src={LOGO_URL}
-          alt="Wellbank"
-          className="relative w-[230px] max-w-[68vw] select-none"
+        <motion.div
+          className="relative rounded-2xl bg-white px-6 py-5 shadow-2xl"
           initial={{ opacity: 0, scale: 0.88, filter: "blur(12px)" }}
           animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
           transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-          draggable={false}
-        />
+        >
+          <img
+            src={LOGO_URL}
+            alt="Wellbank"
+            className="w-[230px] max-w-[68vw] select-none"
+            draggable={false}
+          />
+        </motion.div>
       </div>
 
       <motion.div

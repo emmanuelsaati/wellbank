@@ -1,3 +1,3 @@
-// Official Wellbank lock-up (pink mark + wordmark on black).
+// Official Wellbank lock-up (pink mark + wordmark), cropped tight with a transparent background.
 export const LOGO_URL =
-  "https://base44.app/api/apps/6aebee77293141d4f4d14eff/files/mp/public/6aebee77293141d4f4d14eff/f3b92eb60749999c905d15bdcffd1649_wellbank-logo.png";
+  "https://base44.app/api/apps/6aebee77293141d4f4d14eff/files/mp/public/6aebee77293141d4f4d14eff/db863b08d6c6083dd6e44dcee96cdb45_wellbank-logo-tight.png";
