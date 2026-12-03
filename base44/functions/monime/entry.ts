@@ -263,9 +263,15 @@ export default async function (req) {
     return Response.json({ error: "Unknown action" }, { status: 400 });
   } catch (error) {
     console.error("monime function failed", error);
-    if (error?.status === 401 || error?.status === 403) {
+    if (error?.status === 401) {
       return Response.json(
         { error: "Monime rejected the saved access token. Replace MONIME_ACCESS_TOKEN with a current token from your Monime dashboard, then try again." },
+        { status: 502 }
+      );
+    }
+    if (error?.status === 403) {
+      return Response.json(
+        { error: `${messageOf(error)} — the Monime access token needs this permission.` },
         { status: 502 }
       );
     }
