@@ -21,6 +21,31 @@ function collectionLabel(purpose) {
   return purpose === "agent_float" ? "Wellbank agent float top-up" : "Wellbank health account top-up";
 }
 
+function messageOf(error) {
+  const candidates = [
+    error?.response?.data?.message,
+    error?.response?.data?.error,
+    error?.data?.message,
+    error?.data?.error,
+    error?.message,
+    error?.error,
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && candidate.trim()) return candidate;
+    if (candidate && typeof candidate === "object") {
+      const nested = candidate.message || candidate.reason || candidate.detail;
+      if (typeof nested === "string" && nested.trim()) return nested;
+    }
+  }
+  try {
+    const json = JSON.stringify(error);
+    if (json && json !== "{}") return json;
+  } catch {
+    // fall through
+  }
+  return "The payment could not be started.";
+}
+
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -237,6 +262,13 @@ export default async function (req) {
 
     return Response.json({ error: "Unknown action" }, { status: 400 });
   } catch (error) {
-    return Response.json({ error: error?.message || "The payment could not be started." }, { status: 500 });
+    console.error("monime function failed", error);
+    if (error?.status === 401 || error?.status === 403) {
+      return Response.json(
+        { error: "Monime rejected the saved access token. Replace MONIME_ACCESS_TOKEN with a current token from your Monime dashboard, then try again." },
+        { status: 502 }
+      );
+    }
+    return Response.json({ error: messageOf(error) }, { status: 500 });
   }
 }

@@ -63,10 +63,14 @@ export async function monimeRequest(cfg, method, path, body, idempotencyKey) {
     const first = json?.messages?.[0];
     const detail =
       (typeof first === "string" ? first : first?.message || first?.description) ||
+      json?.error?.message ||
+      json?.error?.reason ||
       json?.message ||
-      json?.error ||
+      (typeof json?.error === "string" ? json.error : "") ||
       `Monime request failed (${response.status})`;
-    throw new Error(String(detail).slice(0, 240));
+    const failure = new Error(String(detail).slice(0, 240));
+    (failure as any).status = response.status;
+    throw failure;
   }
 
   return json?.result ?? json ?? {};
