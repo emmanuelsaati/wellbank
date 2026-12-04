@@ -21,10 +21,11 @@ import {
   ListChecks,
   GraduationCap,
   HandCoins,
+  Trash2,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
-import { fetchNotifications, markAllNotificationsRead } from "@/lib/notify";
+import { archiveNotification, fetchNotifications, markAllNotificationsRead } from "@/lib/notify";
 import { LOGO_URL } from "@/lib/brand";
 import LaunchSplash from "@/components/LaunchSplash";
 import { cn } from "@/lib/utils";
@@ -64,6 +65,7 @@ const NAV = {
     { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
     { to: "/admin/plans", label: "Plans & pricing", icon: SlidersHorizontal },
     { to: "/admin/provider-plans", label: "Provider rates", icon: HandCoins },
+    { to: "/admin/notifications", label: "Notifications", icon: Bell },
     { to: "/admin/providers", label: "Providers", icon: Stethoscope },
     { to: "/admin/members", label: "People", icon: Users },
     { to: "/admin/transactions", label: "Ledger", icon: ReceiptText },
@@ -124,6 +126,11 @@ function NotificationsMenu({ email }) {
     }
   };
 
+  const removeOne = async (id) => {
+    await archiveNotification(id);
+    qc.invalidateQueries({ queryKey: ["wb-notifications", email] });
+  };
+
   return (
     <div className="relative">
       <button
@@ -161,9 +168,19 @@ function NotificationsMenu({ email }) {
                 </div>
               ) : (
                 data.map((n) => (
-                  <div key={n.id} className="border-b border-slate-50 px-4 py-3 last:border-0">
-                    <p className="text-[13px] font-semibold text-secondary">{n.title}</p>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{n.body}</p>
+                  <div key={n.id} className="flex items-start gap-2 border-b border-slate-50 px-4 py-3 last:border-0">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] font-semibold text-secondary">{n.title}</p>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{n.body}</p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${n.title}`}
+                      onClick={() => removeOne(n.id)}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 ))
               )}

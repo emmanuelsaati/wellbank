@@ -36,6 +36,10 @@
       "type": "boolean",
       "default": false
     },
+    "archived_by_user": {
+      "type": "boolean",
+      "default": false
+    },
     "link": {
       "type": "string"
     }
