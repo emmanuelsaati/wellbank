@@ -72,6 +72,7 @@ export default function Credits() {
         open={payOpen}
         onOpenChange={setPayOpen}
         purpose="member_topup"
+        feePct={plan?.transaction_fee_pct ?? 10}
         onPaid={() => queryClient.invalidateQueries()}
       />
 

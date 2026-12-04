@@ -62,7 +62,7 @@ export default function Login() {
       (await findOne(base44.entities.Member)) || (await findOne(base44.entities.CommunityAgent));
     if (!match?.user_email) {
       throw new Error(
-        "No account uses this number yet. Create an account with an email, or ask a community agent to open one with you."
+        "No account uses this number yet. Create one with your email and this number."
       );
     }
     return match.user_email;
@@ -208,11 +208,7 @@ export default function Login() {
                 />
               </div>
               <p className="text-[11px] leading-relaxed text-muted-foreground">
-                Use the number on your Wellbank account. No email?{" "}
-                <Link to="/agents" className="font-medium text-primary hover:underline">
-                  Find a community agent
-                </Link>{" "}
-                who can open an account with you.
+                Use the mobile number on your Wellbank account.
               </p>
             </div>
           )}

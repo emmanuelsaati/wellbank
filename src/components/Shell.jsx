@@ -63,6 +63,7 @@ const NAV = {
   admin: [
     { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
     { to: "/admin/plans", label: "Plans & pricing", icon: SlidersHorizontal },
+    { to: "/admin/provider-plans", label: "Provider rates", icon: HandCoins },
     { to: "/admin/providers", label: "Providers", icon: Stethoscope },
     { to: "/admin/members", label: "People", icon: Users },
     { to: "/admin/transactions", label: "Ledger", icon: ReceiptText },

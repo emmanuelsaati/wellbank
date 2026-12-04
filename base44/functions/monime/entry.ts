@@ -88,6 +88,17 @@ export default async function (req) {
         if (!member) return Response.json({ error: "No member account is linked to you." }, { status: 400 });
       }
 
+      // Transaction fee comes from the member's plan; it is charged on top of the
+      // amount the member wants added, so the wallet is credited the full amount.
+      let fee = 0;
+      if (purpose === "member_topup" && member?.plan_id) {
+        const plan = rows(await base44.entities.Plan.filter({ id: member.plan_id }, { limit: 1 }))[0];
+        const pct = Number(plan?.transaction_fee_pct);
+        const feePct = Number.isFinite(pct) ? pct : 10;
+        fee = Math.round(amount * feePct) / 100;
+      }
+      const total = amount + fee;
+
       const reference = `WB${Date.now().toString(36).toUpperCase()}`;
       const label = collectionLabel(purpose);
       const appUrl = req.headers.get("X-Base44-App-Url") || "";
@@ -103,7 +114,7 @@ export default async function (req) {
                 name: label,
                 reference,
                 description: `${label} · ${user.full_name || user.email}`,
-                lineItems: [{ type: "custom", name: label, quantity: 1, price: { currency: "SLE", value: toMinor(amount) } }],
+                lineItems: [{ type: "custom", name: label, quantity: 1, price: { currency: "SLE", value: toMinor(total) } }],
                 ...(appUrl ? { successUrl: `${appUrl}${returnPath}`, cancelUrl: `${appUrl}${returnPath}` } : {}),
                 metadata: { purpose, reference },
               },
@@ -114,9 +125,9 @@ export default async function (req) {
               "POST",
               "/payment-codes",
               {
-                name: `${label} ${amount}`.slice(0, 64),
+                name: `${label} ${total}`.slice(0, 64),
                 mode: "one_time",
-                amount: { currency: "SLE", value: toMinor(amount) },
+                amount: { currency: "SLE", value: toMinor(total) },
                 duration: "30m",
                 reference,
                 ...(phone ? { authorizedPhoneNumber: phone } : {}),
@@ -138,8 +149,10 @@ export default async function (req) {
         agent_email: agent?.user_email || "",
         agent_name: agent?.full_name || "",
         amount,
+        fee,
+        total_amount: total,
         currency: "NLe",
-        value_minor: toMinor(amount),
+        value_minor: toMinor(total),
         phone: phone || "",
         status: normalizeStatus(result.status),
         monime_id: result.id || "",

@@ -1,16 +1,16 @@
 import React, { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2, Save, SlidersHorizontal, FlaskConical } from "lucide-react";
+import { Plus, SlidersHorizontal, FlaskConical } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession } from "@/hooks/useSession";
 import { calculatePricing } from "@/lib/pricing";
 import { hc, money, logEvent } from "@/lib/wb";
 import { PageHeader } from "@/components/PageBits";
 import StatusPill from "@/components/StatusPill";
+import PlanDialog from "@/components/admin/PlanDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -18,13 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
 import { toast } from "@/components/ui/use-toast";
 
 const blank = () => ({
@@ -33,15 +26,19 @@ const blank = () => ({
   description: "",
   audience: "individual",
   currency: "NLe",
+  daily_price: 0,
+  weekly_price: 0,
   monthly_price: 0,
   annual_price: 0,
+  transaction_fee_pct: 10,
+  annual_ceiling: 0,
   credit_grant: 0,
   release: "monthly",
   credit_value_nle: 1,
   waiting_period_days: 0,
   status: "draft",
   version: 1,
-  service_rules: [{ category: "General consultation", credits: 60, copay: 0, annual_limit: 600 }],
+  service_rules: [{ category: "General consultation", credits: 60, copay: 0, annual_limit: 600, unlock_quarter: 1 }],
 });
 
 export default function AdminPlans() {
@@ -66,8 +63,12 @@ export default function AdminPlans() {
     setSaving(true);
     const payload = {
       ...editing,
+      daily_price: Number(editing.daily_price) || 0,
+      weekly_price: Number(editing.weekly_price) || 0,
       monthly_price: Number(editing.monthly_price) || 0,
       annual_price: Number(editing.annual_price) || 0,
+      transaction_fee_pct: Number(editing.transaction_fee_pct) || 0,
+      annual_ceiling: Number(editing.annual_ceiling) || 0,
       credit_grant: Number(editing.credit_grant) || 0,
       credit_value_nle: Number(editing.credit_value_nle) || 1,
       waiting_period_days: Number(editing.waiting_period_days) || 0,
@@ -76,6 +77,7 @@ export default function AdminPlans() {
         credits: Number(r.credits) || 0,
         copay: Number(r.copay) || 0,
         annual_limit: Number(r.annual_limit) || 0,
+        unlock_quarter: Number(r.unlock_quarter) || 1,
       })),
     };
     if (editing.id) {
@@ -88,7 +90,7 @@ export default function AdminPlans() {
       action: editing.id ? "plan.updated" : "plan.created",
       entity: "Plan",
       entityId: editing.id || "",
-      details: `${payload.name} · ${money(payload.monthly_price)}/month · ${payload.credit_grant} HC per year`,
+      details: `${payload.name} · ${money(payload.monthly_price)}/month · ${payload.transaction_fee_pct}% fee · ceiling ${money(payload.annual_ceiling)}`,
       severity: "warning",
     });
     await qc.invalidateQueries({ queryKey: ["wb-admin-plans"] });
@@ -114,7 +116,7 @@ export default function AdminPlans() {
     <div className="space-y-5">
       <PageHeader
         eyebrow="Pricing studio"
-        title="Plans, prices and credit grants"
+        title="Plans, prices and benefits"
         body="Everything here is configuration — no deployment needed. Each save records a new rule version."
         action={
           <Button className="h-10 bg-[#F337A8] hover:bg-[#d92a93]" onClick={() => setEditing(blank())}>
@@ -135,11 +137,12 @@ export default function AdminPlans() {
               </div>
               <StatusPill status={p.status} dot={false} />
             </div>
+
             <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-slate-50 px-3 py-2.5">
               {[
                 ["Monthly", money(p.monthly_price, p.currency)],
-                ["Credits/yr", `${hc(p.credit_grant)} HC`],
-                ["1 HC ≈", `NLe ${p.credit_value_nle || 1}`],
+                ["Fee", `${Number(p.transaction_fee_pct) || 0}%`],
+                ["Ceiling/yr", money(p.annual_ceiling, p.currency)],
               ].map(([k, v]) => (
                 <div key={k}>
                   <p className="text-[9px] uppercase tracking-[0.08em] text-slate-400">{k}</p>
@@ -147,13 +150,31 @@ export default function AdminPlans() {
                 </div>
               ))}
             </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
+
+            <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-slate-500">
+              {[
+                ["Day", p.daily_price],
+                ["Week", p.weekly_price],
+                ["Month", p.monthly_price],
+                ["Year", p.annual_price],
+              ]
+                .filter(([, v]) => Number(v) > 0)
+                .map(([label, v]) => (
+                  <span key={label} className="rounded-full bg-slate-100 px-2 py-0.5 tnum">
+                    {label} {money(v, p.currency)}
+                  </span>
+                ))}
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 tnum">{hc(p.credit_grant)} HC/yr</span>
+            </div>
+
+            <div className="mt-2 flex flex-wrap gap-1.5">
               {(p.service_rules || []).slice(0, 4).map((r) => (
                 <span key={r.category} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600">
                   {r.category} · {r.credits} HC
                 </span>
               ))}
             </div>
+
             <div className="mt-4 flex gap-2">
               <Button size="sm" variant="outline" className="h-9 text-[11px]" onClick={() => setEditing(p)}>
                 <SlidersHorizontal className="mr-1 h-3 w-3" /> Edit
@@ -177,119 +198,7 @@ export default function AdminPlans() {
 
       <Simulator plans={plans} />
 
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>{editing?.id ? "Edit plan" : "New plan"}</DialogTitle>
-            <DialogDescription>Saving creates a new version; existing transactions keep their snapshot.</DialogDescription>
-          </DialogHeader>
-          {editing && (
-            <div className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <F label="Plan name"><Input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className="h-10" /></F>
-                <F label="Code"><Input value={editing.code} onChange={(e) => setEditing({ ...editing, code: e.target.value.toUpperCase() })} className="h-10" /></F>
-                <F label="Audience">
-                  <Select value={editing.audience} onValueChange={(v) => setEditing({ ...editing, audience: v })}>
-                    <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="employer">Employer</SelectItem>
-                      <SelectItem value="individual">Individual</SelectItem>
-                      <SelectItem value="student">Student</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </F>
-                <F label="Status">
-                  <Select value={editing.status} onValueChange={(v) => setEditing({ ...editing, status: v })}>
-                    <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="draft">Draft</SelectItem>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="archived">Archived</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </F>
-                <F label="Monthly price (NLe)"><Input type="number" value={editing.monthly_price} onChange={(e) => setEditing({ ...editing, monthly_price: e.target.value })} className="h-10" /></F>
-                <F label="Annual price (NLe)"><Input type="number" value={editing.annual_price} onChange={(e) => setEditing({ ...editing, annual_price: e.target.value })} className="h-10" /></F>
-                <F label="Health Credits per year"><Input type="number" value={editing.credit_grant} onChange={(e) => setEditing({ ...editing, credit_grant: e.target.value })} className="h-10" /></F>
-                <F label="Release">
-                  <Select value={editing.release} onValueChange={(v) => setEditing({ ...editing, release: v })}>
-                    <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="monthly">Monthly</SelectItem>
-                      <SelectItem value="annual">Annual</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </F>
-                <F label="Value per credit (NLe)"><Input type="number" value={editing.credit_value_nle} onChange={(e) => setEditing({ ...editing, credit_value_nle: e.target.value })} className="h-10" /></F>
-                <F label="Waiting period (days)"><Input type="number" value={editing.waiting_period_days} onChange={(e) => setEditing({ ...editing, waiting_period_days: e.target.value })} className="h-10" /></F>
-              </div>
-              <F label="Description"><Textarea rows={2} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} /></F>
-
-              <div>
-                <div className="flex items-center justify-between">
-                  <p className="text-[12px] font-bold text-secondary">Service rules</p>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 text-[11px]"
-                    onClick={() =>
-                      setEditing({
-                        ...editing,
-                        service_rules: [...(editing.service_rules || []), { category: "", credits: 50, copay: 0, annual_limit: 500 }],
-                      })
-                    }
-                  >
-                    <Plus className="mr-1 h-3 w-3" /> Add rule
-                  </Button>
-                </div>
-                <div className="mt-2 space-y-2">
-                  {(editing.service_rules || []).map((r, i) => (
-                    <div key={i} className="grid grid-cols-[1.6fr_1fr_1fr_1fr_auto] items-center gap-2">
-                      <Input
-                        value={r.category}
-                        placeholder="Category"
-                        onChange={(e) => {
-                          const next = [...editing.service_rules];
-                          next[i] = { ...r, category: e.target.value };
-                          setEditing({ ...editing, service_rules: next });
-                        }}
-                        className="h-9 text-[12px]"
-                      />
-                      <Input type="number" value={r.credits} onChange={(e) => {
-                        const next = [...editing.service_rules];
-                        next[i] = { ...r, credits: e.target.value };
-                        setEditing({ ...editing, service_rules: next });
-                      }} className="h-9 text-[12px]" placeholder="HC" />
-                      <Input type="number" value={r.copay} onChange={(e) => {
-                        const next = [...editing.service_rules];
-                        next[i] = { ...r, copay: e.target.value };
-                        setEditing({ ...editing, service_rules: next });
-                      }} className="h-9 text-[12px]" placeholder="Co-pay" />
-                      <Input type="number" value={r.annual_limit} onChange={(e) => {
-                        const next = [...editing.service_rules];
-                        next[i] = { ...r, annual_limit: e.target.value };
-                        setEditing({ ...editing, service_rules: next });
-                      }} className="h-9 text-[12px]" placeholder="Limit" />
-                      <button
-                        type="button"
-                        aria-label="Remove rule"
-                        onClick={() => setEditing({ ...editing, service_rules: editing.service_rules.filter((_, idx) => idx !== i) })}
-                        className="flex h-9 w-9 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <Button onClick={save} disabled={saving} className="h-11 w-full bg-[#F337A8] hover:bg-[#d92a93]">
-                <Save className="mr-1.5 h-4 w-4" /> Save plan
-              </Button>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <PlanDialog editing={editing} setEditing={setEditing} onSave={save} saving={saving} />
     </div>
   );
 }

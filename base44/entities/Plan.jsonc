@@ -28,10 +28,23 @@
       "type": "string",
       "default": "NLe"
     },
+    "daily_price": {
+      "type": "number"
+    },
+    "weekly_price": {
+      "type": "number"
+    },
     "monthly_price": {
       "type": "number"
     },
     "annual_price": {
+      "type": "number"
+    },
+    "transaction_fee_pct": {
+      "type": "number",
+      "default": 10
+    },
+    "annual_ceiling": {
       "type": "number"
     },
     "credit_grant": {
@@ -69,6 +82,9 @@
             "type": "number"
           },
           "annual_limit": {
+            "type": "number"
+          },
+          "unlock_quarter": {
             "type": "number"
           }
         }

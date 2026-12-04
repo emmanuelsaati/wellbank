@@ -10,7 +10,7 @@ import { money } from "@/lib/wb";
 const PENDING = ["pending", "processing"];
 const DEAD = ["failed", "expired", "cancelled"];
 
-export default function MobileMoneyDialog({ open, onOpenChange, purpose = "member_topup", onPaid }) {
+export default function MobileMoneyDialog({ open, onOpenChange, purpose = "member_topup", feePct = 0, onPaid }) {
   const [amount, setAmount] = useState("");
   const [channel, setChannel] = useState("payment_code");
   const [phone, setPhone] = useState("");
@@ -69,6 +69,10 @@ export default function MobileMoneyDialog({ open, onOpenChange, purpose = "membe
   };
 
   const title = purpose === "agent_float" ? "Top up your float" : "Add funds with mobile money";
+  const feeRate = purpose === "member_topup" ? Number(feePct) || 0 : 0;
+  const entered = Number(amount) || 0;
+  const fee = Math.round(entered * feeRate) / 100;
+  const total = entered + fee;
 
   return (
     <Dialog
@@ -97,6 +101,22 @@ export default function MobileMoneyDialog({ open, onOpenChange, purpose = "membe
                 onChange={(e) => setAmount(e.target.value)}
                 className="mt-1.5"
               />
+              {feeRate > 0 && entered > 0 && (
+                <div className="mt-2 space-y-1 rounded-lg bg-slate-50 px-3 py-2 text-[12px] text-slate-600">
+                  <div className="flex justify-between">
+                    <span>Added to your account</span>
+                    <span className="tnum">{money(entered)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Transaction fee ({feeRate}%)</span>
+                    <span className="tnum">{money(fee)}</span>
+                  </div>
+                  <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold text-secondary">
+                    <span>You pay</span>
+                    <span className="tnum">{money(total)}</span>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div>
@@ -178,7 +198,9 @@ export default function MobileMoneyDialog({ open, onOpenChange, purpose = "membe
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-center">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Dial on your phone</p>
                 <p className="mt-1 text-[22px] font-extrabold tracking-tight text-secondary tnum">{payment.ussd_code}</p>
-                <p className="mt-1 text-[11px] text-slate-500">and approve the payment of {money(payment.amount)}.</p>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  and approve the payment of {money(payment.total_amount || payment.amount)}.
+                </p>
               </div>
             )}
 

@@ -66,6 +66,13 @@
     "amount": {
       "type": "number"
     },
+    "fee": {
+      "type": "number",
+      "default": 0
+    },
+    "total_amount": {
+      "type": "number"
+    },
     "currency": {
       "type": "string",
       "default": "NLe"
