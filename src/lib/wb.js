@@ -8,6 +8,16 @@ export const money = (n, currency = "NLe") =>
 
 export const hc = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
 
+export const planPrice = (plan) => {
+  if (!plan) return "—";
+  const c = plan.currency || "NLe";
+  if (plan.annual_price) return `${money(plan.annual_price, c)}/year`;
+  if (plan.monthly_price) return `${money(plan.monthly_price, c)}/month`;
+  if (plan.weekly_price) return `${money(plan.weekly_price, c)}/week`;
+  if (plan.daily_price) return `${money(plan.daily_price, c)}/day`;
+  return "—";
+};
+
 export const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 

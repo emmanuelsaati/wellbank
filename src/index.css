@@ -148,6 +148,15 @@
   min-width: 44px;
 }
 
+.wb-pink {
+  background: linear-gradient(160deg, #f4278c 0%, #e81f7c 42%, #c21462 100%);
+  color: #fff;
+}
+
+.wb-pink-soft {
+  background: #fdebf5;
+}
+
 @keyframes wb-pulse-ring {
   0% {
     transform: scale(0.9);

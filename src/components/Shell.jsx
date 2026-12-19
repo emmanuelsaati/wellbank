@@ -192,6 +192,28 @@ function NotificationsMenu({ email }) {
   );
 }
 
+function NavTab({ item }) {
+  return (
+    <NavLink
+      to={item.to}
+      end={item.end}
+      className={({ isActive }) =>
+        cn(
+          "flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[9.5px] font-semibold transition",
+          isActive ? "text-[#E8267F]" : "text-slate-400"
+        )
+      }
+    >
+      {({ isActive }) => (
+        <>
+          <item.icon className={cn("h-[19px] w-[19px]", isActive && "text-[#E8267F]")} />
+          <span className="truncate">{item.label}</span>
+        </>
+      )}
+    </NavLink>
+  );
+}
+
 export default function Shell() {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
@@ -239,6 +261,19 @@ export default function Shell() {
       ? [...baseNav, { to: "/admin", label: "Admin console", icon: ShieldCheck, end: true }]
       : baseNav;
   const mobileNav = nav.length > 5 ? [...nav.slice(0, 4), nav[nav.length - 1]] : nav;
+  const fab =
+    role === "member"
+      ? { to: "/app/id", label: "Wellbank ID", icon: QrCode }
+      : role === "provider"
+        ? { to: "/provider/verify", label: "Verify member", icon: QrCode }
+        : role === "agent"
+          ? { to: "/agent/pay", label: "Take payment", icon: HandCoins }
+          : role === "admin"
+            ? { to: "/admin/members", label: "People", icon: Users }
+            : { to: (nav[1] || nav[0]).to, label: (nav[1] || nav[0]).label, icon: (nav[1] || nav[0]).icon };
+  const otherTabs = mobileNav.filter((item) => item.to !== fab.to).slice(0, 4);
+  const leftTabs = otherTabs.slice(0, Math.ceil(otherTabs.length / 2));
+  const rightTabs = otherTabs.slice(Math.ceil(otherTabs.length / 2));
   const user = session?.user;
   const initials = (user?.full_name || user?.email || "W").slice(0, 1).toUpperCase();
 
@@ -336,27 +371,22 @@ export default function Shell() {
 
       {/* Mobile bottom nav */}
       {isMobile && (
-        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-1 pt-1.5 backdrop-blur-xl">
+        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pt-2 backdrop-blur-xl">
           <div className="flex items-stretch justify-around">
-            {mobileNav.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  cn(
-                    "flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[10px] font-semibold transition",
-                    isActive ? "text-[#b10076]" : "text-slate-400"
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <item.icon className={cn("h-[19px] w-[19px]", isActive && "text-[#F337A8]")} />
-                    <span className="truncate">{item.label}</span>
-                  </>
-                )}
-              </NavLink>
+            {leftTabs.map((item) => (
+              <NavTab key={item.to} item={item} />
+            ))}
+            <Link
+              to={fab.to}
+              aria-label={fab.label}
+              className="-mt-7 flex flex-1 flex-col items-center justify-center"
+            >
+              <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#E8267F] text-white shadow-[0_8px_20px_rgba(232,38,127,0.35)]">
+                <fab.icon className="h-6 w-6" />
+              </span>
+            </Link>
+            {rightTabs.map((item) => (
+              <NavTab key={item.to} item={item} />
             ))}
           </div>
         </nav>
