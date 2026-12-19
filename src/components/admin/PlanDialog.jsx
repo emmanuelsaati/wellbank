@@ -139,6 +139,41 @@ export default function PlanDialog({ editing, setEditing, onSave, saving }) {
             </Field>
           </div>
 
+          <div>
+            <p className="text-[12px] font-bold text-secondary">Benefit and emergency split</p>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              How each payment is allocated. The two always add up to 100%.
+            </p>
+            <div className="mt-2 grid gap-3 sm:grid-cols-2">
+              <Field label="Care benefits (%)">
+                <Input
+                  type="number"
+                  value={editing.benefit_split_pct}
+                  onChange={(e) => {
+                    const next = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+                    set({ benefit_split_pct: next, emergency_split_pct: 100 - next });
+                  }}
+                  className="h-10"
+                />
+              </Field>
+              <Field label="Emergency reserve (%)">
+                <Input
+                  type="number"
+                  value={editing.emergency_split_pct}
+                  onChange={(e) => {
+                    const next = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+                    set({ emergency_split_pct: next, benefit_split_pct: 100 - next });
+                  }}
+                  className="h-10"
+                />
+              </Field>
+            </div>
+            <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-slate-100">
+              <span className="bg-[#E8267F]" style={{ width: `${Number(editing.benefit_split_pct) || 0}%` }} />
+              <span className="bg-slate-300" style={{ width: `${Number(editing.emergency_split_pct) || 0}%` }} />
+            </div>
+          </div>
+
           <Field label="Description">
             <Textarea rows={2} value={editing.description} onChange={(e) => set({ description: e.target.value })} />
           </Field>

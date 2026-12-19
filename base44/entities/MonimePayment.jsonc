@@ -34,12 +34,14 @@
       "enum": [
         "member_topup",
         "agent_float",
-        "agent_withdrawal"
+        "agent_withdrawal",
+        "plan_payment"
       ],
       "enumColors": [
         "blue",
         "green",
-        "purple"
+        "purple",
+        "pink"
       ]
     },
     "user_email": {
@@ -61,6 +63,21 @@
       "type": "string"
     },
     "agent_name": {
+      "type": "string"
+    },
+    "plan_id": {
+      "type": "string"
+    },
+    "plan_name": {
+      "type": "string"
+    },
+    "billing_cycle": {
+      "type": "string"
+    },
+    "family_member_id": {
+      "type": "string"
+    },
+    "family_member_name": {
       "type": "string"
     },
     "amount": {

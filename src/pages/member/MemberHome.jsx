@@ -53,6 +53,17 @@ export default function MemberHome() {
     ""
   );
 
+  const { data: announcements = [] } = useQuery({
+    queryKey: ["wb-announcements"],
+    queryFn: async () => {
+      const list = rows(
+        await base44.entities.Announcement.filter({ status: "published" }, { sort: "-created_date", limit: 10 })
+      );
+      return list.filter((a) => ["all", "member"].includes(a.audience));
+    },
+  });
+  const spotlight = announcements[0];
+
   const { data: txs = [] } = useQuery({
     queryKey: ["wb-member-tx", email],
     queryFn: async () =>
@@ -132,8 +143,8 @@ export default function MemberHome() {
       <QuickActions items={ACTIONS} allTo="/app/plans" allLabel="See All" />
 
       <SpotlightCard
-        title="Wellbank Day"
-        body="Free basic health checkup for all members"
+        title={spotlight?.title || "Wellbank Day"}
+        body={spotlight?.body || "Free basic health checkup for all members"}
         to="/app/healthcare"
         cta="Learn More"
         icon={HeartPulse}

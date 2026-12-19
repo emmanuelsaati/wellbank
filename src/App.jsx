@@ -7,6 +7,7 @@ import Shell from '@/components/Shell';
 import Onboarding from '@/pages/Onboarding';
 import MemberHome from '@/pages/member/MemberHome';
 import MemberPlans from '@/pages/member/Plans';
+import MemberFamily from '@/pages/member/Family';
 import MemberCredits from '@/pages/member/Credits';
 import Healthcare from '@/pages/member/Healthcare';
 import RequestCare from '@/pages/member/RequestCare';
@@ -86,6 +87,7 @@ const AuthenticatedApp = () => {
           <Route path="/app/credits" element={<MemberCredits />} />
           <Route path="/app/healthcare" element={<Healthcare />} />
           <Route path="/app/plans" element={<MemberPlans />} />
+          <Route path="/app/family" element={<MemberFamily />} />
           <Route path="/app/request-care" element={<RequestCare />} />
           <Route path="/app/transactions" element={<MemberTransactions />} />
           <Route path="/app/transactions/:id" element={<TransactionDetail />} />

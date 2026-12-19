@@ -44,6 +44,14 @@
       "type": "number",
       "default": 10
     },
+    "benefit_split_pct": {
+      "type": "number",
+      "default": 60
+    },
+    "emergency_split_pct": {
+      "type": "number",
+      "default": 40
+    },
     "annual_ceiling": {
       "type": "number"
     },

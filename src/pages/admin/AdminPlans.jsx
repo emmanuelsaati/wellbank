@@ -31,6 +31,8 @@ const blank = () => ({
   monthly_price: 0,
   annual_price: 0,
   transaction_fee_pct: 10,
+  benefit_split_pct: 60,
+  emergency_split_pct: 40,
   annual_ceiling: 0,
   credit_grant: 0,
   release: "monthly",
@@ -68,6 +70,8 @@ export default function AdminPlans() {
       monthly_price: Number(editing.monthly_price) || 0,
       annual_price: Number(editing.annual_price) || 0,
       transaction_fee_pct: Number(editing.transaction_fee_pct) || 0,
+      benefit_split_pct: Number(editing.benefit_split_pct ?? 60),
+      emergency_split_pct: Number(editing.emergency_split_pct ?? 40),
       annual_ceiling: Number(editing.annual_ceiling) || 0,
       credit_grant: Number(editing.credit_grant) || 0,
       credit_value_nle: Number(editing.credit_value_nle) || 1,
@@ -165,6 +169,9 @@ export default function AdminPlans() {
                   </span>
                 ))}
               <span className="rounded-full bg-slate-100 px-2 py-0.5 tnum">{hc(p.credit_grant)} HC/yr</span>
+              <span className="rounded-full bg-[#FDEBF5] px-2 py-0.5 tnum text-[#B1006E]">
+                {Number(p.benefit_split_pct ?? 60)}/{Number(p.emergency_split_pct ?? 40)} split
+              </span>
             </div>
 
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -176,7 +183,12 @@ export default function AdminPlans() {
             </div>
 
             <div className="mt-4 flex gap-2">
-              <Button size="sm" variant="outline" className="h-9 text-[11px]" onClick={() => setEditing(p)}>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-9 text-[11px]"
+                onClick={() => setEditing({ benefit_split_pct: 60, emergency_split_pct: 40, ...p })}
+              >
                 <SlidersHorizontal className="mr-1 h-3 w-3" /> Edit
               </Button>
               {p.status !== "active" ? (

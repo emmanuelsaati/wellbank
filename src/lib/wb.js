@@ -8,14 +8,19 @@ export const money = (n, currency = "NLe") =>
 
 export const hc = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
 
+export const planCycle = (plan) => {
+  if (!plan) return { cycle: "year", amount: 0 };
+  if (Number(plan.annual_price) > 0) return { cycle: "year", amount: Number(plan.annual_price) };
+  if (Number(plan.monthly_price) > 0) return { cycle: "month", amount: Number(plan.monthly_price) };
+  if (Number(plan.weekly_price) > 0) return { cycle: "week", amount: Number(plan.weekly_price) };
+  if (Number(plan.daily_price) > 0) return { cycle: "day", amount: Number(plan.daily_price) };
+  return { cycle: "year", amount: 0 };
+};
+
 export const planPrice = (plan) => {
-  if (!plan) return "—";
-  const c = plan.currency || "NLe";
-  if (plan.annual_price) return `${money(plan.annual_price, c)}/year`;
-  if (plan.monthly_price) return `${money(plan.monthly_price, c)}/month`;
-  if (plan.weekly_price) return `${money(plan.weekly_price, c)}/week`;
-  if (plan.daily_price) return `${money(plan.daily_price, c)}/day`;
-  return "—";
+  const { cycle, amount } = planCycle(plan);
+  if (!amount) return "—";
+  return `${money(amount, plan.currency || "NLe")}/${cycle}`;
 };
 
 export const fmtDate = (d) =>

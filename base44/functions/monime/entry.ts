@@ -5,6 +5,7 @@ import {
   applyCompletion,
   normalizePhone,
   normalizeStatus,
+  planCycle,
   toMinor,
   rows,
 } from "../../shared/monime.ts";
@@ -63,16 +64,41 @@ export default async function (req) {
     }
 
     if (action === "createCollection") {
-      const amount = Number(body.amount);
-      if (!Number.isFinite(amount) || amount < 1 || amount > 100000) {
-        return Response.json({ error: "Enter an amount between NLe 1 and NLe 100,000." }, { status: 400 });
-      }
-
-      const purpose = body.purpose === "agent_float" ? "agent_float" : "member_topup";
-      const channel = body.channel === "checkout" ? "checkout" : "payment_code";
+      const purpose = ["agent_float", "plan_payment"].includes(String(body.purpose))
+        ? String(body.purpose)
+        : "member_topup";
+      const channel =
+        purpose === "plan_payment" ? "checkout" : body.channel === "checkout" ? "checkout" : "payment_code";
       const phone = normalizePhone(body.phone);
       if (channel === "payment_code" && phone.length < 9) {
         return Response.json({ error: "Enter the mobile money number that will pay." }, { status: 400 });
+      }
+
+      let amount = Number(body.amount);
+      let plan: any = null;
+      let familyMember: any = null;
+
+      if (purpose === "plan_payment") {
+        const planId = String(body.planId || "");
+        plan = planId ? await base44.entities.Plan.get(planId).catch(() => null) : null;
+        if (!plan) return Response.json({ error: "Choose a plan to pay for." }, { status: 400 });
+        if (plan.status !== "active") {
+          return Response.json({ error: "That plan isn't open for enrolment." }, { status: 400 });
+        }
+        amount = planCycle(plan).amount;
+        if (!Number.isFinite(amount) || amount < 1) {
+          return Response.json({ error: "That plan has no price set yet." }, { status: 400 });
+        }
+        if (body.familyMemberId) {
+          familyMember = await base44.entities.FamilyMember
+            .get(String(body.familyMemberId))
+            .catch(() => null);
+          if (!familyMember || familyMember.user_email !== user.email) {
+            return Response.json({ error: "That family member isn't on your account." }, { status: 400 });
+          }
+        }
+      } else if (!Number.isFinite(amount) || amount < 1 || amount > 100000) {
+        return Response.json({ error: "Enter an amount between NLe 1 and NLe 100,000." }, { status: 400 });
       }
 
       let agent = null;
@@ -91,6 +117,10 @@ export default async function (req) {
       // Transaction fee comes from the member's plan; it is charged on top of the
       // amount the member wants added, so the wallet is credited the full amount.
       let fee = 0;
+      if (purpose === "plan_payment" && plan) {
+        const pct = Number(plan.transaction_fee_pct);
+        fee = Math.round(amount * (Number.isFinite(pct) ? pct : 10)) / 100;
+      }
       if (purpose === "member_topup" && member?.plan_id) {
         const plan = rows(await base44.entities.Plan.filter({ id: member.plan_id }, { limit: 1 }))[0];
         const pct = Number(plan?.transaction_fee_pct);
@@ -100,9 +130,11 @@ export default async function (req) {
       const total = amount + fee;
 
       const reference = `WB${Date.now().toString(36).toUpperCase()}`;
-      const label = collectionLabel(purpose);
+      const label =
+        purpose === "plan_payment" && plan ? `${plan.name} plan payment` : collectionLabel(purpose);
       const appUrl = req.headers.get("X-Base44-App-Url") || "";
-      const returnPath = purpose === "agent_float" ? "/agent" : "/app/credits";
+      const returnPath =
+        purpose === "agent_float" ? "/agent" : purpose === "plan_payment" ? "/app/plans" : "/app/credits";
 
       const result =
         channel === "checkout"
@@ -148,6 +180,11 @@ export default async function (req) {
         agent_id: agent?.id || "",
         agent_email: agent?.user_email || "",
         agent_name: agent?.full_name || "",
+        plan_id: plan?.id || "",
+        plan_name: plan?.name || "",
+        billing_cycle: purpose === "plan_payment" ? planCycle(plan).cycle : "",
+        family_member_id: familyMember?.id || "",
+        family_member_name: familyMember?.full_name || "",
         amount,
         fee,
         total_amount: total,

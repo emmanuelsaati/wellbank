@@ -18,6 +18,25 @@ export function toMinor(amount) {
   return Math.round(Number(amount) * 100);
 }
 
+/** The cycle a plan is sold on: the longest priced period wins. */
+export function planCycle(plan) {
+  if (!plan) return { cycle: "year", amount: 0 };
+  if (Number(plan.annual_price) > 0) return { cycle: "year", amount: Number(plan.annual_price) };
+  if (Number(plan.monthly_price) > 0) return { cycle: "month", amount: Number(plan.monthly_price) };
+  if (Number(plan.weekly_price) > 0) return { cycle: "week", amount: Number(plan.weekly_price) };
+  if (Number(plan.daily_price) > 0) return { cycle: "day", amount: Number(plan.daily_price) };
+  return { cycle: "year", amount: 0 };
+}
+
+function nextChargeDate(cycle, from) {
+  const d = new Date(from);
+  if (cycle === "day") d.setDate(d.getDate() + 1);
+  else if (cycle === "week") d.setDate(d.getDate() + 7);
+  else if (cycle === "month") d.setMonth(d.getMonth() + 1);
+  else d.setFullYear(d.getFullYear() + 1);
+  return d.toISOString();
+}
+
 export function normalizePhone(input) {
   const digits = String(input || "").replace(/\D/g, "");
   if (!digits) return "";
@@ -85,6 +104,78 @@ export async function applyCompletion(db, payment) {
 
   const amount = Number(payment.amount) || 0;
   const now = new Date().toISOString();
+
+  if (payment.purpose === "plan_payment" && payment.plan_id) {
+    const plan = await db.entities.Plan.get(payment.plan_id).catch(() => null);
+    const planName = payment.plan_name || plan?.name || "New plan";
+    const { cycle } = planCycle(plan);
+    const split = `${Number(plan?.benefit_split_pct ?? 60)}% benefits / ${Number(
+      plan?.emergency_split_pct ?? 40
+    )}% emergency reserve`;
+
+    if (payment.family_member_id) {
+      await db.entities.FamilyMember.update(payment.family_member_id, {
+        plan_id: payment.plan_id,
+        plan_name: planName,
+        status: "active",
+        coverage_start: now,
+      });
+      await db.entities.Notification.create({
+        user_email: payment.user_email,
+        title: "Family cover activated",
+        body: `${payment.family_member_name || "Your family member"} is now covered by ${planName}.`,
+        type: "account",
+        link: "/app/family",
+      });
+    } else {
+      const member = rows(await db.entities.Member.filter({ user_email: payment.member_email }, { limit: 1 }))[0];
+      if (member) {
+        await db.entities.Member.update(member.id, { plan_id: payment.plan_id, plan_name: planName });
+      }
+
+      const hpa = rows(
+        await db.entities.HealthPaymentAccount.filter({ member_email: payment.member_email }, { limit: 1 })
+      )[0];
+      if (hpa) {
+        await db.entities.HealthPaymentAccount.update(hpa.id, {
+          plan_id: payment.plan_id,
+          plan_name: planName,
+          plan_version: plan?.version || 1,
+          credit_value_nle: Number(plan?.credit_value_nle) || hpa.credit_value_nle || 1,
+          annual_grant: Number(plan?.annual_ceiling) || hpa.annual_grant || 0,
+          status: "active",
+          next_contribution_amount: Number(payment.amount) || 0,
+          next_contribution_date: nextChargeDate(cycle, now),
+        });
+      }
+
+      const grant = Math.max(0, Math.round(Number(plan?.credit_grant) || 0));
+      if (grant > 0) {
+        await db.entities.CreditLedger.create({
+          hpa_id: hpa?.id || "",
+          member_id: member?.id || "",
+          member_email: payment.member_email,
+          member_name: payment.member_name || "",
+          event: "grant",
+          credits: grant,
+          source: "plan_payment",
+          reference: payment.reference,
+          note: `${planName} activated · ${split}`,
+          actor_email: payment.user_email,
+          actor_role: "member",
+          rule_version: plan?.version || 1,
+        });
+      }
+
+      await db.entities.Notification.create({
+        user_email: payment.member_email,
+        title: "Plan activated",
+        body: `${planName} is now active. NLe ${amount} received.`,
+        type: "account",
+        link: "/app/plans",
+      });
+    }
+  }
 
   if (payment.purpose === "member_topup") {
     const member = rows(await db.entities.Member.filter({ user_email: payment.member_email }, { limit: 1 }))[0];

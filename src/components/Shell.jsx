@@ -36,6 +36,7 @@ const NAV = {
     { to: "/app/credits", label: "Health Credits", icon: Wallet },
     { to: "/app/healthcare", label: "Healthcare", icon: Stethoscope },
     { to: "/app/transactions", label: "Receipts", icon: ReceiptText },
+    { to: "/app/family", label: "Family", icon: Users },
     { to: "/app/profile", label: "Profile", icon: UserRound },
   ],
   provider: [
