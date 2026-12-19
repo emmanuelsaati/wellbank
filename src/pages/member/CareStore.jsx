@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pill, Stethoscope, FlaskConical, ShieldCheck, ShoppingBag } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -36,6 +36,46 @@ const KIND_ICON = {
   supplement: ShieldCheck,
 };
 
+function ProductCard({ product, onOrder }) {
+  const Icon = KIND_ICON[product.kind] || Pill;
+  return (
+    <div className="flex flex-col rounded-2xl border border-slate-100 bg-white p-4">
+      <div className="flex items-start gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDEBF5] text-[#E8267F]">
+          <Icon className="h-4 w-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[12.5px] font-bold leading-snug text-secondary">{product.name}</p>
+          <p className="mt-0.5 text-[10px] uppercase tracking-[0.06em] text-slate-400">
+            {product.care_type} · {product.kind}
+          </p>
+        </div>
+      </div>
+
+      <p className="mt-2 text-[11px] leading-relaxed text-slate-600">{product.description}</p>
+
+      <p className="mt-2 text-[10.5px] text-slate-500">
+        {product.provider_name || "Wellbank partner pharmacy"}
+        {product.fulfilment ? ` · ${product.fulfilment}` : ""}
+      </p>
+
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <div>
+          <p className="text-[13px] font-extrabold text-[#E8267F] tnum">{hc(product.credits)} HC</p>
+          <p className="text-[10px] text-slate-400 tnum">≈ {money(product.price)}</p>
+        </div>
+        <Button
+          size="sm"
+          className="h-9 rounded-full bg-[#E8267F] px-3.5 text-[11px] hover:bg-[#c91563]"
+          onClick={() => onOrder(product)}
+        >
+          Order
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export default function CareStore() {
   const { data: session } = useSession();
   const qc = useQueryClient();
@@ -50,13 +90,9 @@ export default function CareStore() {
   const available = session?.summary?.available || 0;
 
   const { data: products = [], isLoading } = useQuery({
-    queryKey: ["wb-care-products", audience, type],
-    queryFn: async () => {
-      const query = { status: "active" };
-      if (audience !== "all") query.audience = { $in: [audience, "all"] };
-      if (type !== "all") query.care_type = type;
-      return rows(await base44.entities.CareProduct.filter(query, { sort: "name", limit: 100 }));
-    },
+    queryKey: ["wb-care-products"],
+    queryFn: async () =>
+      rows(await base44.entities.CareProduct.filter({ status: "active" }, { sort: "name", limit: 100 })),
   });
 
   const { data: orders = [] } = useQuery({
@@ -65,6 +101,38 @@ export default function CareStore() {
       rows(await base44.entities.CareOrder.filter({ member_email: email }, { sort: "-created_date", limit: 5 })),
     enabled: !!email,
   });
+
+  const counts = useMemo(() => {
+    const map = { all: products.length };
+    AUDIENCES.forEach((item) => {
+      if (item.id === "all") return;
+      map[item.id] = products.filter((p) => p.audience === item.id || p.audience === "all").length;
+    });
+    return map;
+  }, [products]);
+
+  const groups = useMemo(() => {
+    const scoped = products.filter(
+      (p) => audience === "all" || p.audience === audience || p.audience === "all"
+    );
+    const types = type === "all" ? ["preventive", "reactive"] : [type];
+    return types
+      .map((careType) => {
+        const list = scoped.filter((p) => p.care_type === careType);
+        const byCategory = new Map();
+        list.forEach((product) => {
+          const key = product.category || "Other care";
+          if (!byCategory.has(key)) byCategory.set(key, []);
+          byCategory.get(key).push(product);
+        });
+        return {
+          type: careType,
+          count: list.length,
+          categories: Array.from(byCategory.entries()).sort((a, b) => a[0].localeCompare(b[0])),
+        };
+      })
+      .filter((group) => group.count > 0);
+  }, [products, audience, type]);
 
   const placeOrder = async () => {
     if (!choosing || !member?.id) return;
@@ -155,11 +223,18 @@ export default function CareStore() {
             key={item.id}
             type="button"
             onClick={() => setAudience(item.id)}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
+            className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
               audience === item.id ? "bg-[#E8267F] text-white" : "bg-white text-slate-600"
             }`}
           >
             {item.label}
+            <span
+              className={`rounded-full px-1.5 text-[9.5px] ${
+                audience === item.id ? "bg-white/25 text-white" : "bg-slate-100 text-slate-500"
+              }`}
+            >
+              {counts[item.id] || 0}
+            </span>
           </button>
         ))}
       </div>
@@ -181,54 +256,45 @@ export default function CareStore() {
 
       {isLoading ? (
         <p className="py-10 text-center text-[12px] text-slate-400">Loading care products…</p>
-      ) : products.length === 0 ? (
+      ) : groups.length === 0 ? (
         <p className="rounded-2xl border border-slate-100 bg-white px-4 py-10 text-center text-[12px] text-slate-500">
           Nothing in this group yet.
         </p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {products.map((product) => {
-            const Icon = KIND_ICON[product.kind] || Pill;
-            return (
-              <div key={product.id} className="flex flex-col rounded-2xl border border-slate-100 bg-white p-4">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDEBF5] text-[#E8267F]">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[12.5px] font-bold leading-snug text-secondary">{product.name}</p>
-                    <p className="mt-0.5 text-[10px] uppercase tracking-[0.06em] text-slate-400">
-                      {product.care_type} · {product.kind}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-600">{product.description}</p>
-
-                <p className="mt-2 text-[10.5px] text-slate-500">
-                  {product.provider_name || "Wellbank partner pharmacy"}
-                  {product.fulfilment ? ` · ${product.fulfilment}` : ""}
-                </p>
-
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[13px] font-extrabold text-[#E8267F] tnum">{hc(product.credits)} HC</p>
-                    <p className="text-[10px] text-slate-400 tnum">≈ {money(product.price)}</p>
-                  </div>
-                  <Button
-                    size="sm"
-                    className="h-9 rounded-full bg-[#E8267F] px-3.5 text-[11px] hover:bg-[#c91563]"
-                    onClick={() => {
-                      setError("");
-                      setChoosing(product);
-                    }}
-                  >
-                    Order
-                  </Button>
-                </div>
+        <div className="space-y-6">
+          {groups.map((group) => (
+            <div key={group.type} className="space-y-4">
+              <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    group.type === "preventive" ? "bg-emerald-500" : "bg-red-500"
+                  }`}
+                />
+                <p className="text-[13px] font-bold capitalize text-secondary">{group.type} care</p>
+                <span className="text-[10.5px] text-slate-400">{group.count}</span>
               </div>
-            );
-          })}
+
+              {group.categories.map(([category, items]) => (
+                <div key={`${group.type}-${category}`}>
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                    {category}
+                  </p>
+                  <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                    {items.map((product) => (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        onOrder={(picked) => {
+                          setError("");
+                          setChoosing(picked);
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       )}
 
@@ -244,7 +310,10 @@ export default function CareStore() {
             </p>
           ) : (
             orders.map((order) => (
-              <div key={order.id} className="flex items-start justify-between gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3">
+              <div
+                key={order.id}
+                className="flex items-start justify-between gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3"
+              >
                 <div className="min-w-0">
                   <p className="truncate text-[12px] font-semibold text-secondary">{order.product_name}</p>
                   <p className="mt-0.5 truncate text-[10.5px] text-slate-500">
