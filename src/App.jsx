@@ -9,6 +9,7 @@ import MemberHome from '@/pages/member/MemberHome';
 import MemberPlans from '@/pages/member/Plans';
 import MemberFamily from '@/pages/member/Family';
 import CareStore from '@/pages/member/CareStore';
+import Pharmacy from '@/pages/member/Pharmacy';
 import MemberCredits from '@/pages/member/Credits';
 import Healthcare from '@/pages/member/Healthcare';
 import RequestCare from '@/pages/member/RequestCare';
@@ -19,6 +20,7 @@ import MemberProfile from '@/pages/member/Profile';
 import ProviderHome from '@/pages/provider/ProviderHome';
 import VerifyMember from '@/pages/provider/VerifyMember';
 import ProviderRequests from '@/pages/provider/ProviderRequests';
+import PharmacyOrders from '@/pages/provider/PharmacyOrders';
 import ProviderProfile from '@/pages/provider/ProviderProfile';
 import EmployerHome from '@/pages/employer/EmployerHome';
 import EmployerMembers from '@/pages/employer/EmployerMembers';
@@ -33,6 +35,7 @@ import AdminPlans from '@/pages/admin/AdminPlans';
 import AdminProviderPlans from '@/pages/admin/AdminProviderPlans';
 import AdminNotifications from '@/pages/admin/AdminNotifications';
 import AdminFamily from '@/pages/admin/AdminFamily';
+import AdminCareOrders from '@/pages/admin/AdminCareOrders';
 import AdminProviders from '@/pages/admin/AdminProviders';
 import AdminMembers from '@/pages/admin/AdminMembers';
 import AdminTransactions from '@/pages/admin/AdminTransactions';
@@ -93,6 +96,7 @@ const AuthenticatedApp = () => {
           <Route path="/app/plans" element={<MemberPlans />} />
           <Route path="/app/family" element={<MemberFamily />} />
           <Route path="/app/care" element={<CareStore />} />
+          <Route path="/app/pharmacy" element={<Pharmacy />} />
           <Route path="/app/request-care" element={<RequestCare />} />
           <Route path="/app/transactions" element={<MemberTransactions />} />
           <Route path="/app/transactions/:id" element={<TransactionDetail />} />
@@ -102,6 +106,7 @@ const AuthenticatedApp = () => {
           <Route path="/provider" element={<ProviderHome />} />
           <Route path="/provider/verify" element={<VerifyMember />} />
           <Route path="/provider/requests" element={<ProviderRequests />} />
+          <Route path="/provider/pharmacy" element={<PharmacyOrders />} />
           <Route path="/provider/profile" element={<ProviderProfile />} />
 
           <Route path="/employer" element={<EmployerHome />} />
@@ -123,6 +128,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin/provider-plans" element={<AdminProviderPlans />} />
           <Route path="/admin/notifications" element={<AdminNotifications />} />
           <Route path="/admin/family" element={<AdminFamily />} />
+          <Route path="/admin/care-orders" element={<AdminCareOrders />} />
           <Route path="/admin/providers" element={<AdminProviders />} />
           <Route path="/admin/members" element={<AdminMembers />} />
           <Route path="/admin/transactions" element={<AdminTransactions />} />

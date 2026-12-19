@@ -59,6 +59,9 @@
     "provider_name": {
       "type": "string"
     },
+    "provider_email": {
+      "type": "string"
+    },
     "fulfilment": {
       "type": "string"
     },
@@ -95,6 +98,9 @@
           "data.member_email": "{{user.email}}"
         },
         {
+          "data.provider_email": "{{user.email}}"
+        },
+        {
           "created_by_id": "{{user.id}}"
         },
         {
@@ -110,7 +116,7 @@
     "update": {
       "$or": [
         {
-          "data.member_email": "{{user.email}}"
+          "data.provider_email": "{{user.email}}"
         },
         {
           "user_condition": {

@@ -23,6 +23,7 @@ import {
   HandCoins,
   Trash2,
   ShoppingBag,
+  Pill,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
@@ -38,6 +39,7 @@ const NAV = {
     { to: "/app/healthcare", label: "Healthcare", icon: Stethoscope },
     { to: "/app/family", label: "Family", icon: Users },
     { to: "/app/care", label: "Care store", icon: ShoppingBag },
+    { to: "/app/pharmacy", label: "Pharmacy", icon: Pill },
     { to: "/app/transactions", label: "Receipts", icon: ReceiptText },
     { to: "/app/profile", label: "Profile", icon: UserRound },
   ],
@@ -45,6 +47,7 @@ const NAV = {
     { to: "/provider", label: "Dashboard", icon: LayoutDashboard, end: true },
     { to: "/provider/verify", label: "Verify member", icon: QrCode },
     { to: "/provider/requests", label: "Service requests", icon: ListChecks },
+    { to: "/provider/pharmacy", label: "Pharmacy orders", icon: Pill },
     { to: "/provider/profile", label: "Facility", icon: Building2 },
   ],
   employer: [
@@ -69,6 +72,7 @@ const NAV = {
     { to: "/admin/plans", label: "Plans & pricing", icon: SlidersHorizontal },
     { to: "/admin/provider-plans", label: "Provider rates", icon: HandCoins },
     { to: "/admin/family", label: "Family cover", icon: Users },
+    { to: "/admin/care-orders", label: "Care orders", icon: ShoppingBag },
     { to: "/admin/notifications", label: "Notifications", icon: Bell },
     { to: "/admin/providers", label: "Providers", icon: Stethoscope },
     { to: "/admin/members", label: "People", icon: Users },
