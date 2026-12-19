@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LogOut, LifeBuoy, Pencil, Check, ShieldCheck, Trash2, Download } from "lucide-react";
+import { LogOut, LifeBuoy, Pencil, Check, ShieldCheck, Download } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useNavigate } from "react-router-dom";
 import { useSession } from "@/hooks/useSession";
@@ -19,13 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import DeleteAccountCard from "@/components/account/DeleteAccountCard";
 import { promptInstall } from "@/lib/pwa";
 import { toast } from "@/components/ui/use-toast";
 
@@ -45,8 +39,6 @@ export default function Profile() {
   });
   const [ticket, setTicket] = useState({ subject: "", message: "", category: "account" });
   const [opening, setOpening] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
 
   const { data: tickets = [] } = useQuery({
     queryKey: ["wb-tickets", session?.user?.email],
@@ -92,21 +84,6 @@ export default function Profile() {
     setTicket({ subject: "", message: "", category: "account" });
     setOpening(false);
     toast({ title: "Request sent", description: "Wellbank support will respond in the app." });
-  };
-
-  const removeAccount = async () => {
-    setDeleting(true);
-    try {
-      await base44.functions.invoke("deleteAccount", {});
-      await base44.auth.logout();
-      navigate("/login");
-    } catch (e) {
-      toast({
-        title: "Could not delete the account",
-        description: "Contact Wellbank support and we will finish it for you.",
-      });
-      setDeleting(false);
-    }
   };
 
   const install = async () => {
@@ -162,6 +139,8 @@ export default function Profile() {
           )}
         </div>
       </div>
+
+      <DeleteAccountCard />
 
       <div className="wb-card p-5">
         <div className="flex items-center gap-2">
@@ -255,22 +234,6 @@ export default function Profile() {
         </div>
       </div>
 
-      <div className="wb-card border-red-100 p-5">
-        <p className="text-[13px] font-bold text-red-700">Delete account</p>
-        <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
-          Deletes your profile, family members, orders and notifications, and closes your Wellbank account.
-          Financial receipts are kept for audit. This cannot be undone.
-        </p>
-        <Button
-          variant="outline"
-          size="sm"
-          className="mt-3 h-9 text-red-600 hover:bg-red-50"
-          onClick={() => setConfirmDelete(true)}
-        >
-          <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Delete my account
-        </Button>
-      </div>
-
       <Button
         variant="outline"
         className="h-11 w-full text-slate-600"
@@ -281,29 +244,6 @@ export default function Profile() {
       >
         <LogOut className="mr-2 h-4 w-4" /> Sign out
       </Button>
-
-      <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Delete your account?</DialogTitle>
-            <DialogDescription>
-              Your profile and data are removed and the account is closed. This cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex gap-2">
-            <Button variant="outline" className="flex-1" onClick={() => setConfirmDelete(false)}>
-              Cancel
-            </Button>
-            <Button
-              className="flex-1 bg-red-600 hover:bg-red-700"
-              disabled={deleting}
-              onClick={removeAccount}
-            >
-              {deleting ? "Deleting…" : "Delete"}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
