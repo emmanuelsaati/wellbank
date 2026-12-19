@@ -85,10 +85,9 @@ export default function Plans() {
         <p className="text-[13px] font-bold text-secondary">Health Plans</p>
         <Link
           to="/app/family"
-          aria-label="Family cover"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#E8267F] shadow-sm"
+          className="flex h-9 items-center gap-1.5 rounded-full bg-white px-3 text-[11px] font-semibold text-[#E8267F] shadow-sm"
         >
-          <Users className="h-4 w-4" />
+          <Users className="h-4 w-4" /> Family
         </Link>
       </div>
 

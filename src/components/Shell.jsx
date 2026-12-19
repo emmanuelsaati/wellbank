@@ -35,8 +35,8 @@ const NAV = {
     { to: "/app", label: "Home", icon: LayoutDashboard, end: true },
     { to: "/app/credits", label: "Health Credits", icon: Wallet },
     { to: "/app/healthcare", label: "Healthcare", icon: Stethoscope },
-    { to: "/app/transactions", label: "Receipts", icon: ReceiptText },
     { to: "/app/family", label: "Family", icon: Users },
+    { to: "/app/transactions", label: "Receipts", icon: ReceiptText },
     { to: "/app/profile", label: "Profile", icon: UserRound },
   ],
   provider: [
@@ -66,6 +66,7 @@ const NAV = {
     { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
     { to: "/admin/plans", label: "Plans & pricing", icon: SlidersHorizontal },
     { to: "/admin/provider-plans", label: "Provider rates", icon: HandCoins },
+    { to: "/admin/family", label: "Family cover", icon: Users },
     { to: "/admin/notifications", label: "Notifications", icon: Bell },
     { to: "/admin/providers", label: "Providers", icon: Stethoscope },
     { to: "/admin/members", label: "People", icon: Users },

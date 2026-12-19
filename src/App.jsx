@@ -31,6 +31,7 @@ import AdminHome from '@/pages/admin/AdminHome';
 import AdminPlans from '@/pages/admin/AdminPlans';
 import AdminProviderPlans from '@/pages/admin/AdminProviderPlans';
 import AdminNotifications from '@/pages/admin/AdminNotifications';
+import AdminFamily from '@/pages/admin/AdminFamily';
 import AdminProviders from '@/pages/admin/AdminProviders';
 import AdminMembers from '@/pages/admin/AdminMembers';
 import AdminTransactions from '@/pages/admin/AdminTransactions';
@@ -117,6 +118,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin/plans" element={<AdminPlans />} />
           <Route path="/admin/provider-plans" element={<AdminProviderPlans />} />
           <Route path="/admin/notifications" element={<AdminNotifications />} />
+          <Route path="/admin/family" element={<AdminFamily />} />
           <Route path="/admin/providers" element={<AdminProviders />} />
           <Route path="/admin/members" element={<AdminMembers />} />
           <Route path="/admin/transactions" element={<AdminTransactions />} />

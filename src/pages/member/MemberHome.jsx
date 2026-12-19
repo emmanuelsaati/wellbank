@@ -9,6 +9,8 @@ import {
   ArrowDownToLine,
   Plus,
   HeartPulse,
+  Users,
+  ChevronRight,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
@@ -141,6 +143,22 @@ export default function MemberHome() {
       />
 
       <QuickActions items={ACTIONS} allTo="/app/plans" allLabel="See All" />
+
+      <Link
+        to="/app/family"
+        className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3.5"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FDEBF5] text-[#E8267F]">
+          <Users className="h-5 w-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[12.5px] font-bold text-secondary">Family cover</p>
+          <p className="mt-0.5 truncate text-[10.5px] text-slate-500">
+            Add your family and choose a plan for each person
+          </p>
+        </div>
+        <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
+      </Link>
 
       <SpotlightCard
         title={spotlight?.title || "Wellbank Day"}
