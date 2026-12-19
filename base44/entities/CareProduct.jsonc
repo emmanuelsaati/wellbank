@@ -1,0 +1,117 @@
+{
+  "name": "CareProduct",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "audience": {
+      "type": "string",
+      "enum": [
+        "men",
+        "women",
+        "children",
+        "elderly",
+        "all"
+      ],
+      "enumColors": [
+        "blue",
+        "pink",
+        "purple",
+        "yellow",
+        "gray"
+      ]
+    },
+    "care_type": {
+      "type": "string",
+      "enum": [
+        "preventive",
+        "reactive"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "medicine",
+        "supplement",
+        "test",
+        "service"
+      ],
+      "enumColors": [
+        "pink",
+        "green",
+        "blue",
+        "purple"
+      ]
+    },
+    "category": {
+      "type": "string"
+    },
+    "price": {
+      "type": "number"
+    },
+    "credits": {
+      "type": "number"
+    },
+    "requires_prescription": {
+      "type": "boolean",
+      "default": false
+    },
+    "provider_id": {
+      "type": "string"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "fulfilment": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "draft",
+        "archived"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "red"
+      ],
+      "default": "active"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "audience",
+    "care_type"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

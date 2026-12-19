@@ -25,7 +25,7 @@ import { SectionHeading } from "@/components/PageBits";
 
 const ACTIONS = [
   { label: "Pay Provider", icon: Stethoscope, to: "/app/healthcare" },
-  { label: "Buy Medicine", icon: Pill, to: "/app/healthcare" },
+  { label: "Buy Medicine", icon: Pill, to: "/app/care" },
   { label: "Book Appointment", icon: CalendarClock, to: "/app/request-care" },
   { label: "Health Plans", icon: ShieldCheck, to: "/app/plans" },
 ];

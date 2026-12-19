@@ -8,6 +8,7 @@ import Onboarding from '@/pages/Onboarding';
 import MemberHome from '@/pages/member/MemberHome';
 import MemberPlans from '@/pages/member/Plans';
 import MemberFamily from '@/pages/member/Family';
+import CareStore from '@/pages/member/CareStore';
 import MemberCredits from '@/pages/member/Credits';
 import Healthcare from '@/pages/member/Healthcare';
 import RequestCare from '@/pages/member/RequestCare';
@@ -42,6 +43,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 // Add page imports here
 import Landing from './pages/Landing';
+import DeleteAccount from './pages/DeleteAccount';
 import AgentLocator from './pages/AgentLocator';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -78,6 +80,7 @@ const AuthenticatedApp = () => {
       <Route path="/agents" element={<AgentLocator />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/delete-account" element={<DeleteAccount />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
 
@@ -89,6 +92,7 @@ const AuthenticatedApp = () => {
           <Route path="/app/healthcare" element={<Healthcare />} />
           <Route path="/app/plans" element={<MemberPlans />} />
           <Route path="/app/family" element={<MemberFamily />} />
+          <Route path="/app/care" element={<CareStore />} />
           <Route path="/app/request-care" element={<RequestCare />} />
           <Route path="/app/transactions" element={<MemberTransactions />} />
           <Route path="/app/transactions/:id" element={<TransactionDetail />} />

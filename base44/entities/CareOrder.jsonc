@@ -1,0 +1,128 @@
+{
+  "name": "CareOrder",
+  "type": "object",
+  "properties": {
+    "reference": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "member_email": {
+      "type": "string"
+    },
+    "member_name": {
+      "type": "string"
+    },
+    "product_id": {
+      "type": "string"
+    },
+    "product_name": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "medicine",
+        "supplement",
+        "test",
+        "service"
+      ],
+      "enumColors": [
+        "pink",
+        "green",
+        "blue",
+        "purple"
+      ]
+    },
+    "audience": {
+      "type": "string"
+    },
+    "care_type": {
+      "type": "string"
+    },
+    "credits_used": {
+      "type": "number",
+      "default": 0
+    },
+    "amount": {
+      "type": "number",
+      "default": 0
+    },
+    "currency": {
+      "type": "string",
+      "default": "NLe"
+    },
+    "provider_id": {
+      "type": "string"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "fulfilment": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "placed",
+        "processing",
+        "ready",
+        "completed",
+        "cancelled"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green",
+        "green",
+        "gray"
+      ],
+      "default": "placed"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "member_email",
+    "product_name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.member_email": "{{user.email}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.member_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

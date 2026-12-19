@@ -22,6 +22,7 @@ import {
   GraduationCap,
   HandCoins,
   Trash2,
+  ShoppingBag,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
@@ -36,6 +37,7 @@ const NAV = {
     { to: "/app/credits", label: "Health Credits", icon: Wallet },
     { to: "/app/healthcare", label: "Healthcare", icon: Stethoscope },
     { to: "/app/family", label: "Family", icon: Users },
+    { to: "/app/care", label: "Care store", icon: ShoppingBag },
     { to: "/app/transactions", label: "Receipts", icon: ReceiptText },
     { to: "/app/profile", label: "Profile", icon: UserRound },
   ],
@@ -283,6 +285,26 @@ export default function Shell() {
     await base44.auth.logout();
     navigate("/login");
   };
+
+  if (session?.user?.disabled) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
+        <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center">
+          <p className="font-heading text-lg font-extrabold text-secondary">This account has been closed</p>
+          <p className="mt-2 text-[12px] leading-relaxed text-slate-500">
+            The account was deleted. If this was a mistake, contact Wellbank support.
+          </p>
+          <button
+            type="button"
+            onClick={signOut}
+            className="mt-4 h-10 w-full rounded-lg bg-[#E8267F] text-[12px] font-semibold text-white"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50">

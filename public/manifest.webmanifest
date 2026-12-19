@@ -1,0 +1,25 @@
+{
+  "name": "Wellbank — Health financing",
+  "short_name": "Wellbank",
+  "description": "Health Payment Accounts, Health Credits, care store and verified providers across Sierra Leone.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#E8267F",
+  "icons": [
+    {
+      "src": "https://base44.app/api/apps/6aebee77293141d4f4d14eff/files/mp/public/6aebee77293141d4f4d14eff/db863b08d6c6083dd6e44dcee96cdb45_wellbank-logo-tight.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://base44.app/api/apps/6aebee77293141d4f4d14eff/files/mp/public/6aebee77293141d4f4d14eff/db863b08d6c6083dd6e44dcee96cdb45_wellbank-logo-tight.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
