@@ -13,6 +13,17 @@ import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { normalizePhone } from "@/lib/phone";
 
+// One mobile number can only belong to one Wellbank account.
+async function phoneAlreadyUsed(normalized) {
+  if (!normalized) return false;
+  const takenIn = async (entity) => {
+    const result = await entity.filter({ phone_normalized: normalized }, { limit: 1 });
+    const found = Array.isArray(result) ? result : result?.items || [];
+    return found.length > 0;
+  };
+  return (await takenIn(base44.entities.Member)) || (await takenIn(base44.entities.CommunityAgent));
+}
+
 export default function Register() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -37,6 +48,12 @@ export default function Register() {
     }
     setLoading(true);
     try {
+      if (await phoneAlreadyUsed(normalizePhone(phone))) {
+        setError(
+          "This mobile number is already registered to a Wellbank account. Sign in instead, or use a different number."
+        );
+        return;
+      }
       // The number is kept so the person can sign in with it and so their
       // member profile opens already filled in.
       try {

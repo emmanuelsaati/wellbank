@@ -57,6 +57,17 @@ function pendingPhone() {
   }
 }
 
+// One mobile number can only belong to one Wellbank account.
+async function phoneUsedByOther(normalized, email) {
+  if (!normalized) return false;
+  const takenIn = async (entity) => {
+    const result = await entity.filter({ phone_normalized: normalized }, { limit: 5 });
+    const found = Array.isArray(result) ? result : result?.items || [];
+    return found.some((row) => row.user_email !== email);
+  };
+  return (await takenIn(base44.entities.Member)) || (await takenIn(base44.entities.CommunityAgent));
+}
+
 export default function Onboarding() {
   const navigate = useNavigate();
   const { data: session } = useSession();
@@ -106,6 +117,10 @@ export default function Onboarding() {
   const submitMember = async () => {
     if (!form.consent_terms || !form.consent_privacy || !form.consent_health_data) {
       setError("Please accept the terms, privacy notice and health-data consent to continue.");
+      return;
+    }
+    if (await phoneUsedByOther(normalizePhone(form.phone), user.email)) {
+      setError("This mobile number is already registered to another Wellbank account. Use a different number.");
       return;
     }
     let org = null;
@@ -303,6 +318,10 @@ export default function Onboarding() {
   const submitAgent = async () => {
     if (!form.full_name.trim() || !form.phone.trim()) {
       setError("Enter your name and a phone number so members can reach you.");
+      return;
+    }
+    if (await phoneUsedByOther(normalizePhone(form.phone), user.email)) {
+      setError("This mobile number is already registered to another Wellbank account. Use a different number.");
       return;
     }
     await base44.entities.CommunityAgent.create({
