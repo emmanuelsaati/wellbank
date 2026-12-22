@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { CheckCircle2, ExternalLink, Loader2, RefreshCw, Smartphone } from "lucide-react";
 import { money } from "@/lib/wb";
 import PlanAmountPicker from "@/components/money/PlanAmountPicker";
+import { LOGO_URL } from "@/lib/brand";
 
 const PENDING = ["pending", "processing"];
 const DEAD = ["failed", "expired", "cancelled"];
@@ -84,6 +85,7 @@ export default function MobileMoneyDialog({ open, onOpenChange, purpose = "membe
       }}
     >
       <DialogContent className="sm:max-w-md">
+        <img src={LOGO_URL} alt="Wellbank" className="h-7 w-auto" draggable={false} />
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>

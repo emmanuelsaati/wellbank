@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ExternalLink, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
 import { money, planCycle } from "@/lib/wb";
+import { LOGO_URL } from "@/lib/brand";
 
 const PENDING = ["pending", "processing"];
 const DEAD = ["failed", "expired", "cancelled"];
@@ -85,6 +86,7 @@ export default function PlanPaymentDialog({ open, onOpenChange, plan, familyMemb
       }}
     >
       <DialogContent className="sm:max-w-md">
+        <img src={LOGO_URL} alt="Wellbank" className="h-7 w-auto" draggable={false} />
         <DialogHeader>
           <DialogTitle>{familyMember ? `Cover for ${familyMember.full_name}` : `Pay for ${plan?.name || "plan"}`}</DialogTitle>
           <DialogDescription>

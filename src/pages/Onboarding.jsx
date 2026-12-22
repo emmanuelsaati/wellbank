@@ -16,7 +16,7 @@ import { base44 } from "@/api/base44Client";
 import { useSession } from "@/hooks/useSession";
 import { money, makeMemberCode, randomCode, logEvent, notify } from "@/lib/wb";
 import { normalizePhone } from "@/lib/phone";
-import Logo from "@/components/Logo";
+import { LOGO_URL } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -385,7 +385,7 @@ export default function Onboarding() {
     <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
-          <Logo size="sm" />
+          <img src={LOGO_URL} alt="Wellbank" className="h-9 w-auto" draggable={false} />
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
             Step {role ? 2 : 1} of 2
           </span>
