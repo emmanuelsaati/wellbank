@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Users,
@@ -9,6 +9,7 @@ import {
   ArrowRight,
   SlidersHorizontal,
   ShieldAlert,
+  LogOut,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { hc, money, fmtDate, fmtDateTime, rows } from "@/lib/wb";
@@ -32,6 +33,12 @@ const ACTIONS = [
 
 export default function AdminHome() {
   const { data: session } = useSession();
+  const navigate = useNavigate();
+
+  const signOut = async () => {
+    await base44.auth.logout();
+    navigate("/login");
+  };
   const { data } = useQuery({
     queryKey: ["wb-admin-overview"],
     queryFn: async () => {
@@ -108,7 +115,19 @@ export default function AdminHome() {
 
   return (
     <div className="space-y-6">
-      <Greeting name={firstName} subtitle="Programme overview · Wellbank operations" />
+      <Greeting
+        name={firstName}
+        subtitle="Programme overview · Wellbank operations"
+        aside={
+          <button
+            type="button"
+            onClick={signOut}
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-[11.5px] font-bold text-slate-600 transition hover:border-[#F337A8] hover:text-[#b10076]"
+          >
+            <LogOut className="h-3.5 w-3.5" /> Sign out
+          </button>
+        }
+      />
 
       <BalanceCard
         label="Wellbank Collections"

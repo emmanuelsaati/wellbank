@@ -4,9 +4,9 @@ import { IMG } from "@/lib/landingImages";
 import useLandingPlans from "@/hooks/useLandingPlans";
 
 const PEOPLE = [
-  { name: "Marco", img: IMG.marco, quote: "If I get hurt on a run, I lose the income and the month." },
-  { name: "Keisha", img: IMG.keisha, quote: "I haven't seen a dentist in three years, and I squint at every client's phone." },
-  { name: "Diane", img: IMG.diane, quote: "I'm used to great benefits. I want strong cover for the care I actually use." },
+  { name: "Euphraim", img: IMG.marco, quote: "If I get hurt on a run, I lose the income and the month." },
+  { name: "Isha", img: IMG.keisha, quote: "I haven't seen a dentist in three years, and I squint at every client's phone." },
+  { name: "Fatmata", img: IMG.diane, quote: "I'm used to great benefits. I want strong cover for the care I actually use." },
 ];
 
 export default function Personas() {
@@ -18,7 +18,7 @@ export default function Personas() {
           Different benefits.
         </h2>
         <p className="text-lg leading-relaxed text-secondary/75">
-          Meet Marco, Keisha and Diane. They each chose the benefits that mattered to them and a budget that worked for their life.
+          Meet Euphraim, Isha and Fatmata. They each chose the benefits that mattered to them and a budget that worked for their life.
         </p>
       </div>
       <div className="mt-10 grid gap-5 md:grid-cols-3">
