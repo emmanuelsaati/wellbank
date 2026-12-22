@@ -18,7 +18,9 @@ export default function Plans() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [tab, setTab] = useState("all");
-  const [cycle, setCycle] = useState("year");
+  const [cycles, setCycles] = useState({});
+  const cycleFor = (plan) => cycles[plan.id] || "year";
+  const pickCycle = (plan, id) => setCycles((c) => ({ ...c, [plan.id]: id }));
   const [payPlan, setPayPlan] = useState(null);
   const [checking, setChecking] = useState("");
 
@@ -101,25 +103,10 @@ export default function Plans() {
         </p>
       </div>
 
-      <div>
-        <div className="flex gap-1.5 overflow-x-auto pb-1 wb-hide-scroll">
-          {PLAN_CYCLES.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setCycle(c.id)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
-                cycle === c.id ? "bg-secondary text-white" : "bg-white text-slate-600"
-              }`}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
-        <p className="mt-1.5 text-[10.5px] text-slate-400">
-          One price per plan. The other cycles are worked out from it, so the price never changes.
-        </p>
-      </div>
+      <p className="text-[10.5px] leading-relaxed text-slate-400">
+        Tap daily, weekly, monthly or yearly on any plan to see what it costs and how many Health Credits it
+        gives you.
+      </p>
 
       {!hpa?.plan_id && (
         <p className="rounded-2xl bg-[#FDEBF5] px-4 py-3 text-[11.5px] leading-relaxed text-[#8c0459]">
@@ -157,8 +144,12 @@ export default function Plans() {
                 <div className="min-w-0">
                   <p className="text-[14px] font-extrabold text-secondary">{p.name}</p>
                   <p className="mt-1 text-[17px] font-extrabold text-[#E8267F] tnum">
-                    {money(cycleAmount(p, cycle), p.currency)}
-                    <span className="text-[11px] font-semibold">/{cycleLabel(cycle)}</span>
+                    {money(cycleAmount(p, cycleFor(p)), p.currency)}
+                    <span className="text-[11px] font-semibold">/{cycleLabel(cycleFor(p))}</span>
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] font-semibold text-secondary">
+                    {hc(p.credit_grant)} Health Credits a year
+                    {p.release === "annual" ? " · released annually" : " · released monthly"}
                   </p>
                   {p.annual_ceiling ? (
                     <p className="mt-0.5 text-[10.5px] text-slate-500">
@@ -171,6 +162,21 @@ export default function Plans() {
                     Current plan
                   </span>
                 )}
+              </div>
+
+              <div className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5 wb-hide-scroll">
+                {PLAN_CYCLES.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => pickCycle(p, c.id)}
+                    className={`shrink-0 rounded-full px-3 py-1 text-[10.5px] font-semibold transition ${
+                      cycleFor(p) === c.id ? "bg-secondary text-white" : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {c.label}
+                  </button>
+                ))}
               </div>
 
               <ul className="mt-3 space-y-1.5">
@@ -230,7 +236,7 @@ export default function Plans() {
         open={!!payPlan}
         onOpenChange={(value) => !value && setPayPlan(null)}
         plan={payPlan}
-        cycle={cycle}
+        cycle={payPlan ? cycleFor(payPlan) : undefined}
         onPaid={refreshAll}
       />
     </div>

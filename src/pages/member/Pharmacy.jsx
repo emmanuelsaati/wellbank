@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pill, MapPin, ShoppingBag } from "lucide-react";
+import { Pill, MapPin, ShoppingBag, Search } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
 import { rows, money, hc, notify, fmtDate } from "@/lib/wb";
 import { PageHeader } from "@/components/PageBits";
 import StatusPill from "@/components/StatusPill";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Image } from "@/components/ui/image";
 import {
   Dialog,
@@ -23,6 +24,7 @@ export default function Pharmacy() {
   const [choosing, setChoosing] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [q, setQ] = useState("");
 
   const email = session?.user?.email;
   const member = session?.member;
@@ -48,6 +50,11 @@ export default function Pharmacy() {
   });
 
   const selected = pharmacies.find((p) => p.id === pharmacyId) || pharmacies[0] || null;
+
+  const needle = q.trim().toLowerCase();
+  const shown = medicines.filter(
+    (m) => !needle || `${m.name} ${m.category || ""} ${m.description || ""}`.toLowerCase().includes(needle)
+  );
 
   const placeOrder = async () => {
     if (!choosing || !member?.id || !selected) return;
@@ -162,15 +169,25 @@ export default function Pharmacy() {
         </div>
       </div>
 
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search medicines"
+          className="h-11 rounded-full border-slate-200 bg-white pl-9 text-[12.5px]"
+        />
+      </div>
+
       {isLoading ? (
         <p className="py-10 text-center text-[12px] text-slate-400">Loading medicines…</p>
-      ) : medicines.length === 0 ? (
+      ) : shown.length === 0 ? (
         <p className="rounded-2xl border border-slate-100 bg-white px-4 py-10 text-center text-[12px] text-slate-500">
-          No medicines listed yet.
+          No medicine matches that search.
         </p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
-          {medicines.map((medicine) => (
+          {shown.map((medicine) => (
             <div key={medicine.id} className="flex flex-col rounded-2xl border border-slate-100 bg-white p-4">
               {medicine.image_url && (
                 <Image

@@ -24,6 +24,7 @@ const EMPTY = {
   image_url: "",
   provider_id: "",
   provider_name: "",
+  provider_email: "",
   fulfilment: "",
   requires_prescription: false,
   notes: "",
@@ -105,6 +106,7 @@ export default function CareProductDialog({ product, onOpenChange, onSaved, prov
                 const p = providers.find((x) => x.id === v);
                 set("provider_id", v === "none" ? "" : v);
                 set("provider_name", p?.name || "");
+                set("provider_email", p?.user_email || p?.contact_email || "");
               }}
             >
               <SelectTrigger className="mt-1"><SelectValue placeholder="Choose a provider" /></SelectTrigger>

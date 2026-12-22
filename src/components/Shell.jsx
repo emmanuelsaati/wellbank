@@ -15,6 +15,7 @@ import {
   Banknote,
   SlidersHorizontal,
   ScrollText,
+  Store as StoreIcon,
   Bell,
   LogOut,
   Inbox,
@@ -47,6 +48,7 @@ const NAV = {
   ],
   provider: [
     { to: "/provider", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/provider/store", label: "My store", icon: StoreIcon },
     { to: "/provider/verify", label: "Verify member", icon: QrCode },
     { to: "/provider/requests", label: "Service requests", icon: ListChecks },
     { to: "/provider/pharmacy", label: "Pharmacy orders", icon: Pill },
@@ -87,7 +89,7 @@ const NAV = {
 // Pages that get a direct tab on the phone bottom bar; everything else is in "More".
 const MOBILE_PRIORITY = {
   member: ["/app", "/app/care", "/app/pharmacy"],
-  provider: ["/provider", "/provider/verify", "/provider/requests"],
+  provider: ["/provider", "/provider/store", "/provider/requests"],
   employer: ["/employer", "/employer/members", "/employer/contributions"],
   institution: ["/institution", "/institution/students", "/institution/contributions"],
   agent: ["/agent", "/agent/pay", "/agent/transactions"],

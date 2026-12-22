@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { QrCode, ListChecks, Wallet, Building2, ArrowRight, ShieldAlert } from "lucide-react";
+import { QrCode, ListChecks, Wallet, Building2, ArrowRight, ShieldAlert, Store as StoreIcon } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession } from "@/hooks/useSession";
 import { hc, fmtDate, money } from "@/lib/wb";
@@ -88,6 +88,18 @@ export default function ProviderHome() {
           <span className="flex-1">
             <span className="block font-heading text-sm font-bold text-secondary">Service requests</span>
             <span className="mt-0.5 block text-[11px] text-slate-500">Complete a service and issue a receipt.</span>
+          </span>
+          <ArrowRight className="h-4 w-4 text-slate-300" />
+        </Link>
+        <Link to="/provider/store" className="wb-card flex items-center gap-4 p-5 transition hover:border-[#F337A8] sm:col-span-2">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FCE8F4]">
+            <StoreIcon className="h-5 w-5 text-[#b10076]" />
+          </span>
+          <span className="flex-1">
+            <span className="block font-heading text-sm font-bold text-secondary">Your storefront</span>
+            <span className="mt-0.5 block text-[11px] text-slate-500">
+              Add your medicines, tests and services once. Members buy them with Health Credits.
+            </span>
           </span>
           <ArrowRight className="h-4 w-4 text-slate-300" />
         </Link>

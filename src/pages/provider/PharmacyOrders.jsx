@@ -53,9 +53,9 @@ export default function PharmacyOrders() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Pharmacy"
-        title="Pharmacy orders"
-        body="Medicines members have ordered for collection at your pharmacy. Move each order along as you prepare it."
+        eyebrow="Your store"
+        title="Store orders"
+        body="Medicines, tests and services members have ordered from your store. Move each order along as you prepare it."
       />
 
       {!provider && (

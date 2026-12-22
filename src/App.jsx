@@ -22,6 +22,7 @@ import VerifyMember from '@/pages/provider/VerifyMember';
 import ProviderRequests from '@/pages/provider/ProviderRequests';
 import PharmacyOrders from '@/pages/provider/PharmacyOrders';
 import ProviderProfile from '@/pages/provider/ProviderProfile';
+import ProviderStore from '@/pages/provider/Store';
 import EmployerHome from '@/pages/employer/EmployerHome';
 import EmployerMembers from '@/pages/employer/EmployerMembers';
 import EmployerContributions from '@/pages/employer/EmployerContributions';
@@ -108,6 +109,7 @@ const AuthenticatedApp = () => {
           <Route path="/provider/verify" element={<VerifyMember />} />
           <Route path="/provider/requests" element={<ProviderRequests />} />
           <Route path="/provider/pharmacy" element={<PharmacyOrders />} />
+          <Route path="/provider/store" element={<ProviderStore />} />
           <Route path="/provider/profile" element={<ProviderProfile />} />
 
           <Route path="/employer" element={<EmployerHome />} />

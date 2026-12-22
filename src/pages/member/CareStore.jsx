@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pill, Stethoscope, FlaskConical, ShieldCheck, ShoppingBag } from "lucide-react";
+import { Pill, Stethoscope, FlaskConical, ShieldCheck, ShoppingBag, Search } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
 import { rows, money, hc, notify, fmtDate } from "@/lib/wb";
 import { PageHeader } from "@/components/PageBits";
 import StatusPill from "@/components/StatusPill";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Image } from "@/components/ui/image";
 import {
   Dialog,
@@ -92,6 +93,7 @@ export default function CareStore() {
   const [choosing, setChoosing] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [q, setQ] = useState("");
 
   const email = session?.user?.email;
   const member = session?.member;
@@ -120,8 +122,14 @@ export default function CareStore() {
   }, [products]);
 
   const groups = useMemo(() => {
+    const needle = q.trim().toLowerCase();
     const scoped = products.filter(
-      (p) => audience === "all" || p.audience === audience || p.audience === "all"
+      (p) =>
+        (audience === "all" || p.audience === audience || p.audience === "all") &&
+        (!needle ||
+          `${p.name} ${p.category || ""} ${p.description || ""} ${p.provider_name || ""}`
+            .toLowerCase()
+            .includes(needle))
     );
     const types = type === "all" ? ["preventive", "reactive"] : [type];
     return types
@@ -140,7 +148,7 @@ export default function CareStore() {
         };
       })
       .filter((group) => group.count > 0);
-  }, [products, audience, type]);
+  }, [products, audience, type, q]);
 
   const placeOrder = async () => {
     if (!choosing || !member?.id) return;
@@ -168,6 +176,7 @@ export default function CareStore() {
         currency: "NLe",
         provider_id: choosing.provider_id || "",
         provider_name: choosing.provider_name || "",
+        provider_email: choosing.provider_email || "",
         fulfilment: choosing.fulfilment || "",
         status: "placed",
         note: choosing.requires_prescription ? "Prescription to be shown at collection" : "",
@@ -245,6 +254,16 @@ export default function CareStore() {
             </span>
           </button>
         ))}
+      </div>
+
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search medicines, tests and care"
+          className="h-11 rounded-full border-slate-200 bg-white pl-9 text-[12.5px]"
+        />
       </div>
 
       <div className="flex gap-1.5">
