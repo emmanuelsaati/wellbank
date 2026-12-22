@@ -33,6 +33,7 @@ import AgentTransactions from '@/pages/agent/AgentTransactions';
 import AdminHome from '@/pages/admin/AdminHome';
 import AdminPlans from '@/pages/admin/AdminPlans';
 import AdminProviderPlans from '@/pages/admin/AdminProviderPlans';
+import AdminCareProducts from '@/pages/admin/AdminCareProducts';
 import AdminNotifications from '@/pages/admin/AdminNotifications';
 import AdminFamily from '@/pages/admin/AdminFamily';
 import AdminCareOrders from '@/pages/admin/AdminCareOrders';
@@ -126,6 +127,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin" element={<AdminHome />} />
           <Route path="/admin/plans" element={<AdminPlans />} />
           <Route path="/admin/provider-plans" element={<AdminProviderPlans />} />
+          <Route path="/admin/care-products" element={<AdminCareProducts />} />
           <Route path="/admin/notifications" element={<AdminNotifications />} />
           <Route path="/admin/family" element={<AdminFamily />} />
           <Route path="/admin/care-orders" element={<AdminCareOrders />} />

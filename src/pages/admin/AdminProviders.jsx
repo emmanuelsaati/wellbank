@@ -92,6 +92,20 @@ export default function AdminProviders() {
 
             <div className="mt-3 flex flex-wrap items-end gap-2">
               <div>
+                <p className="text-[10px] uppercase tracking-[0.08em] text-slate-400">Status</p>
+                <Select
+                  value={p.status || "pending"}
+                  onValueChange={(v) => update(p, { status: v }, v)}
+                >
+                  <SelectTrigger className="mt-1 h-9 w-[8.5rem] text-[11px]"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="verified">Verified</SelectItem>
+                    <SelectItem value="suspended">Suspended</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
                 <p className="text-[10px] uppercase tracking-[0.08em] text-slate-400">Contract</p>
                 <Select
                   value={p.contract_status || "none"}

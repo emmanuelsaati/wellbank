@@ -25,6 +25,18 @@ export default function ProviderHome() {
     enabled: !!session?.user?.email,
   });
 
+  const { data: rates = [] } = useQuery({
+    queryKey: ["wb-provider-rates", provider?.id, session?.user?.email],
+    queryFn: async () => {
+      const r = await base44.entities.ProviderPlan.filter(
+        provider?.id ? { provider_id: provider.id } : { provider_email: session.user.email },
+        { sort: "-created_date", limit: 50 }
+      );
+      return Array.isArray(r) ? r : r?.items || [];
+    },
+    enabled: !!provider?.id || !!session?.user?.email,
+  });
+
   const settled = requests.filter((r) => r.status === "completed");
   const open = requests.filter((r) => ["approved", "requested"].includes(r.status));
   const credits = settled.reduce((s, r) => s + (r.credits || 0), 0);
@@ -97,6 +109,37 @@ export default function ProviderHome() {
                   <div className="flex shrink-0 items-center gap-3">
                     <p className="text-[12px] font-semibold text-secondary tnum">{hc(r.credits)} HC</p>
                     <StatusPill status={r.status} dot={false} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div>
+        <SectionHeading
+          title="Your agreed rates"
+          body="Set by Wellbank operations. These are the tariffs your facility is paid per service."
+        />
+        <div className="mt-3">
+          {rates.length === 0 ? (
+            <EmptyState icon={Wallet} title="No rates set yet" body="Wellbank operations will publish your agreed tariffs here." />
+          ) : (
+            <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+              {rates.map((r) => (
+                <div key={r.id} className="flex items-center justify-between gap-3 px-4 py-3.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-semibold text-secondary">
+                      {r.category}{r.service_label ? ` · ${r.service_label}` : ""}
+                    </p>
+                    <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                      {r.plan_name || "All plans"} · {hc(r.credits)} HC · co-pay {money(r.copay || 0)}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <p className="text-[12px] font-semibold text-secondary tnum">{money(r.tariff || 0)}</p>
+                    <StatusPill status={r.status || "draft"} dot={false} />
                   </div>
                 </div>
               ))}
