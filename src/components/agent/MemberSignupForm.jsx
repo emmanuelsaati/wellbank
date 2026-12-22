@@ -48,6 +48,8 @@ export default function MemberSignupForm({ agent, onRegistered }) {
         // An earlier attempt may have created the account without confirming it.
         const message = String(e?.response?.data?.error || e?.message || "");
         if (!/exist|already/i.test(message)) throw e;
+        // The account is already there from an earlier try, so ask for a fresh code.
+        await base44.auth.resendOtp(accountEmail);
       }
       onRegistered({ accountEmail, fullName: fullName.trim(), phone: phone.trim() });
     } catch (e) {
