@@ -7,6 +7,7 @@ import { rows, money, hc, notify, fmtDate } from "@/lib/wb";
 import { PageHeader } from "@/components/PageBits";
 import StatusPill from "@/components/StatusPill";
 import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
 import {
   Dialog,
   DialogContent,
@@ -171,6 +172,13 @@ export default function Pharmacy() {
         <div className="grid gap-3 sm:grid-cols-2">
           {medicines.map((medicine) => (
             <div key={medicine.id} className="flex flex-col rounded-2xl border border-slate-100 bg-white p-4">
+              {medicine.image_url && (
+                <Image
+                  src={medicine.image_url}
+                  alt={medicine.name}
+                  className="mb-3 h-32 w-full rounded-xl object-cover"
+                />
+              )}
               <div className="flex items-start gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDEBF5] text-[#E8267F]">
                   <Pill className="h-4 w-4" />

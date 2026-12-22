@@ -24,6 +24,7 @@ import {
   Trash2,
   ShoppingBag,
   Pill,
+  MoreHorizontal,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
@@ -31,6 +32,7 @@ import { archiveNotification, fetchNotifications, markAllNotificationsRead } fro
 import { LOGO_URL } from "@/lib/brand";
 import LaunchSplash from "@/components/LaunchSplash";
 import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 const NAV = {
   member: [
@@ -80,6 +82,16 @@ const NAV = {
     { to: "/admin/transactions", label: "Ledger", icon: ReceiptText },
     { to: "/admin/audit", label: "Audit", icon: ScrollText },
   ],
+};
+
+// Pages that get a direct tab on the phone bottom bar; everything else is in "More".
+const MOBILE_PRIORITY = {
+  member: ["/app", "/app/care", "/app/pharmacy"],
+  provider: ["/provider", "/provider/verify", "/provider/requests"],
+  employer: ["/employer", "/employer/members", "/employer/contributions"],
+  institution: ["/institution", "/institution/students", "/institution/contributions"],
+  agent: ["/agent", "/agent/pay", "/agent/transactions"],
+  admin: ["/admin", "/admin/care-products", "/admin/providers"],
 };
 
 function useIsMobile() {
@@ -228,6 +240,7 @@ export default function Shell() {
   const navigate = useNavigate();
   const location = useLocation();
   const { data: session, isLoading } = useSession();
+  const [moreOpen, setMoreOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -269,7 +282,7 @@ export default function Shell() {
     isPlatformAdmin && role !== "admin"
       ? [...baseNav, { to: "/admin", label: "Admin console", icon: ShieldCheck, end: true }]
       : baseNav;
-  const mobileNav = nav.length > 5 ? [...nav.slice(0, 4), nav[nav.length - 1]] : nav;
+
   const fab =
     role === "member"
       ? { to: "/app/id", label: "Wellbank ID", icon: QrCode }
@@ -280,9 +293,12 @@ export default function Shell() {
           : role === "admin"
             ? { to: "/admin/members", label: "People", icon: Users }
             : { to: (nav[1] || nav[0]).to, label: (nav[1] || nav[0]).label, icon: (nav[1] || nav[0]).icon };
-  const otherTabs = mobileNav.filter((item) => item.to !== fab.to).slice(0, 4);
-  const leftTabs = otherTabs.slice(0, Math.ceil(otherTabs.length / 2));
-  const rightTabs = otherTabs.slice(Math.ceil(otherTabs.length / 2));
+  const preferredTabs = (MOBILE_PRIORITY[role] || [])
+    .map((to) => nav.find((item) => item.to === to))
+    .filter(Boolean);
+  const mobileTabs = (preferredTabs.length ? preferredTabs : nav).slice(0, 3);
+  const leftTabs = mobileTabs.slice(0, 2);
+  const rightTabs = mobileTabs.slice(2);
   const user = session?.user;
   const initials = (user?.full_name || user?.email || "W").slice(0, 1).toUpperCase();
 
@@ -417,8 +433,54 @@ export default function Shell() {
             {rightTabs.map((item) => (
               <NavTab key={item.to} item={item} />
             ))}
+            <button
+              type="button"
+              onClick={() => setMoreOpen(true)}
+              className="flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[9.5px] font-semibold text-slate-400 transition"
+            >
+              <MoreHorizontal className="h-[19px] w-[19px]" />
+              <span>More</span>
+            </button>
           </div>
         </nav>
+      )}
+
+      {isMobile && (
+        <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+          <SheetContent side="bottom" className="max-h-[80vh] overflow-y-auto rounded-t-3xl">
+            <SheetHeader>
+              <SheetTitle className="text-left text-[15px] font-extrabold text-secondary">
+                All pages
+              </SheetTitle>
+            </SheetHeader>
+            <div className="mt-3 grid gap-1 pb-6">
+              {nav.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => setMoreOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      "flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition",
+                      isActive ? "bg-[#FCE8F4] text-[#b10076]" : "text-slate-600"
+                    )
+                  }
+                >
+                  <item.icon className="h-[18px] w-[18px]" />
+                  {item.label}
+                </NavLink>
+              ))}
+              <button
+                type="button"
+                onClick={signOut}
+                className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-slate-500"
+              >
+                <LogOut className="h-[18px] w-[18px]" /> Sign out
+              </button>
+            </div>
+          </SheetContent>
+        </Sheet>
       )}
     </div>
   );

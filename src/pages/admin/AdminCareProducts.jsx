@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Pencil, Search } from "lucide-react";
+import { Plus, Pencil, Search, ImageIcon } from "lucide-react";
+import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { useSession } from "@/hooks/useSession";
 import { money, logEvent } from "@/lib/wb";
@@ -68,7 +69,14 @@ export default function AdminCareProducts() {
           {shown.map((p) => (
             <div key={p.id} className="wb-card p-4">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+                {p.image_url ? (
+                  <Image src={p.image_url} alt={p.name} className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                ) : (
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FDEBF5] text-[#E8267F]">
+                    <ImageIcon className="h-5 w-5" />
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
                   <p className="truncate font-heading text-[14px] font-bold text-secondary">{p.name}</p>
                   <p className="mt-0.5 truncate text-[11px] capitalize text-slate-500">
                     {p.kind} · {p.audience} · {p.care_type}

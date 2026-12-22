@@ -25,6 +25,9 @@
     "about": {
       "type": "string"
     },
+    "image_url": {
+      "type": "string"
+    },
     "contact_email": {
       "type": "string"
     },

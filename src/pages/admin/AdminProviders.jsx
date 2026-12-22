@@ -6,6 +6,8 @@ import { useSession } from "@/hooks/useSession";
 import { logEvent, notify, fmtDate } from "@/lib/wb";
 import { PageHeader } from "@/components/PageBits";
 import AddProviderDialog from "@/components/admin/AddProviderDialog";
+import ProviderDetailsDialog from "@/components/admin/ProviderDetailsDialog";
+import { Image } from "@/components/ui/image";
 import StatusPill from "@/components/StatusPill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +24,7 @@ export default function AdminProviders() {
   const { data: session } = useSession();
   const qc = useQueryClient();
   const [drafts, setDrafts] = useState({});
+  const [editing, setEditing] = useState(null);
 
   const { data: providers = [] } = useQuery({
     queryKey: ["wb-admin-providers"],
@@ -77,12 +80,17 @@ export default function AdminProviders() {
         {providers.map((p) => (
           <div key={p.id} className="wb-card p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
+              <div className="flex items-center gap-3">
+                {p.image_url && (
+                  <Image src={p.image_url} alt={p.name} className="h-11 w-11 shrink-0 rounded-xl object-cover" />
+                )}
+                <div>
                 <p className="font-heading text-[15px] font-bold text-secondary">{p.name}</p>
                 <p className="mt-0.5 text-[11px] capitalize text-slate-500">
                   {p.type}{p.branch_name ? ` · ${p.branch_name}` : ""} · {p.city || "—"} · joined {fmtDate(p.created_date)}
                 </p>
                 <p className="mt-1 text-[11px] text-slate-500">{p.contact_email}</p>
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <StatusPill status={p.status} dot={false} />
@@ -141,6 +149,9 @@ export default function AdminProviders() {
                 </div>
               </div>
               <div className="ml-auto flex gap-2">
+                <Button size="sm" variant="outline" className="h-9 text-[11px]" onClick={() => setEditing(p)}>
+                  Edit details
+                </Button>
                 {p.status !== "verified" ? (
                   <Button
                     size="sm"
@@ -167,6 +178,15 @@ export default function AdminProviders() {
           <p className="text-[12px] text-slate-500">No providers registered yet.</p>
         )}
       </div>
+
+      <ProviderDetailsDialog
+        provider={editing}
+        onOpenChange={(v) => !v && setEditing(null)}
+        onSaved={async () => {
+          await qc.invalidateQueries({ queryKey: ["wb-admin-providers"] });
+          toast({ title: "Details saved" });
+        }}
+      />
     </div>
   );
 }

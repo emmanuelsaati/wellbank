@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import PhotoField from "@/components/admin/PhotoField";
 import {
   Select,
   SelectContent,
@@ -20,6 +21,7 @@ const EMPTY = {
   price: 0,
   credits: 0,
   status: "active",
+  image_url: "",
   provider_id: "",
   provider_name: "",
   fulfilment: "",
@@ -59,9 +61,14 @@ export default function CareProductDialog({ product, onOpenChange, onSaved, prov
           <DialogTitle>{product?.id ? "Edit product" : "New product"}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
+          <PhotoField label="Product photo" value={form.image_url} onChange={(v) => set("image_url", v)} />
           <div>
             <Label className="text-xs">Name</Label>
             <Input value={form.name} onChange={(e) => set("name", e.target.value)} className="mt-1" />
+          </div>
+          <div>
+            <Label className="text-xs">Description</Label>
+            <Textarea value={form.description} onChange={(e) => set("description", e.target.value)} rows={2} className="mt-1" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
