@@ -22,6 +22,7 @@ import {
   ListChecks,
   GraduationCap,
   HandCoins,
+  UserPlus,
   Trash2,
   ShoppingBag,
   Pill,
@@ -68,6 +69,7 @@ const NAV = {
   ],
   agent: [
     { to: "/agent", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/agent/register", label: "Register member", icon: UserPlus },
     { to: "/agent/pay", label: "Take payment", icon: HandCoins },
     { to: "/agent/transactions", label: "Payments", icon: ReceiptText },
   ],

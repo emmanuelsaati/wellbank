@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { HandCoins, Wallet, ReceiptText, ArrowRight, ShieldAlert, Users, Plus, ArrowDownToLine } from "lucide-react";
+import { HandCoins, Wallet, ReceiptText, ArrowRight, ShieldAlert, Users, Plus, ArrowDownToLine, UserPlus } from "lucide-react";
 import MobileMoneyDialog from "@/components/money/MobileMoneyDialog";
 import PayoutDialog from "@/components/money/PayoutDialog";
 import { base44 } from "@/api/base44Client";
@@ -99,6 +99,17 @@ export default function AgentHome() {
             body="Look up a member by their Wellbank code, email or phone number, then collect cash or pay a provider for them."
           />
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <Link
+              to="/agent/register"
+              className="rounded-lg border border-slate-200 px-4 py-3 transition hover:border-[#F337A8] sm:col-span-2"
+            >
+              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-secondary">
+                <UserPlus className="h-3.5 w-3.5 text-[#b10076]" /> Register a member with no email
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                Name, number and password. They sign in with the number.
+              </p>
+            </Link>
             <Link
               to="/agent/pay"
               className="rounded-lg border border-slate-200 px-4 py-3 transition hover:border-[#F337A8]"

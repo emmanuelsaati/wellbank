@@ -31,6 +31,7 @@ import InstitutionHome from '@/pages/institution/InstitutionHome';
 import AgentHome from '@/pages/agent/AgentHome';
 import AgentPay from '@/pages/agent/AgentPay';
 import AgentTransactions from '@/pages/agent/AgentTransactions';
+import AgentRegisterMember from '@/pages/agent/RegisterMember';
 import AdminHome from '@/pages/admin/AdminHome';
 import AdminPlans from '@/pages/admin/AdminPlans';
 import AdminProviderPlans from '@/pages/admin/AdminProviderPlans';
@@ -124,6 +125,7 @@ const AuthenticatedApp = () => {
 
           <Route path="/agent" element={<AgentHome />} />
           <Route path="/agent/pay" element={<AgentPay />} />
+          <Route path="/agent/register" element={<AgentRegisterMember />} />
           <Route path="/agent/transactions" element={<AgentTransactions />} />
 
           <Route path="/admin" element={<AdminHome />} />
