@@ -100,6 +100,13 @@ export default function Plans() {
         </p>
       </div>
 
+      {!hpa?.plan_id && (
+        <p className="rounded-2xl bg-[#FDEBF5] px-4 py-3 text-[11.5px] leading-relaxed text-[#8c0459]">
+          No plan is active on your account yet. Choose a plan below and pay with mobile money. Your plan and
+          Health Credits are activated only after that payment is confirmed.
+        </p>
+      )}
+
       <div className="flex gap-1.5">
         {TABS.map((t) => (
           <button

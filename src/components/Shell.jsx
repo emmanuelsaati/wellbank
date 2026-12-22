@@ -277,6 +277,16 @@ export default function Shell() {
   if (role === "institution" && !session?.org) return <Navigate to="/onboarding" replace />;
   if (role === "agent" && !session?.agent) return <Navigate to="/onboarding" replace />;
 
+  // No cover until the first plan payment clears: send them to pay for a plan.
+  const needsPlan =
+    role === "member" &&
+    !!session?.member &&
+    !session.member.plan_id &&
+    !session.member.org_id;
+  if (needsPlan && !["/app/plans", "/app/profile"].includes(location.pathname)) {
+    return <Navigate to="/app/plans" replace />;
+  }
+
   const baseNav = NAV[role] || NAV.member;
   const nav =
     isPlatformAdmin && role !== "admin"

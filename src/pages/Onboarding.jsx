@@ -120,14 +120,15 @@ export default function Onboarding() {
         return;
       }
     }
-    const planId = org?.plan_id || form.plan_id;
-    const plan = plans.find((p) => p.id === planId);
-    if (!plan) {
-      setError("Select a plan to continue.");
+    const planId = org?.plan_id || "";
+    const plan = plans.find((p) => p.id === planId) || null;
+    if (org && !plan) {
+      setError("Your organisation has no plan set up yet. Contact Wellbank support.");
       return;
     }
-
-    const active = true;
+    // A self-funded member gets no plan until their first plan payment clears.
+    const selfFunded = !org;
+    const active = !selfFunded;
     const existingRes = await base44.entities.Member.filter({ user_email: user.email }, { limit: 1 });
     const existingMember = Array.isArray(existingRes) ? existingRes[0] : existingRes?.items?.[0];
     const memberCode = existingMember?.member_code || makeMemberCode();
@@ -145,11 +146,11 @@ export default function Onboarding() {
       member_code: memberCode,
       org_id: org?.id || "",
       org_name: org?.name || "",
-      plan_id: plan.id,
-      plan_name: plan.name,
+      plan_id: plan?.id || "",
+      plan_name: plan?.name || "",
       funding_type: org ? org.type === "employer" ? "employer" : "institution" : "member",
       status: active ? "active" : "pending",
-      effective_date: new Date().toISOString(),
+      effective_date: plan ? new Date().toISOString() : "",
       consent_terms: true,
       consent_privacy: true,
       consent_health_data: true,
@@ -160,8 +161,11 @@ export default function Onboarding() {
       ? await base44.entities.Member.update(existingMember.id, memberData)
       : await base44.entities.Member.create(memberData);
 
-    const monthlyRelease =
-      plan.release === "monthly" ? Math.round((plan.credit_grant || 0) / 12) : plan.credit_grant || 0;
+    const monthlyRelease = !plan
+      ? 0
+      : plan.release === "monthly"
+        ? Math.round((plan.credit_grant || 0) / 12)
+        : plan.credit_grant || 0;
     const nextDate = new Date();
     nextDate.setMonth(nextDate.getMonth() + 1);
 
@@ -173,19 +177,19 @@ export default function Onboarding() {
       member_email: user.email,
       member_name: form.full_name,
       member_code: memberCode,
-      plan_id: plan.id,
-      plan_name: plan.name,
-      plan_version: plan.version || 1,
+      plan_id: plan?.id || "",
+      plan_name: plan?.name || "",
+      plan_version: plan?.version || 1,
       sponsor_type: org ? "employer" : "member",
       sponsor_org_id: org?.id || "",
       sponsor_org_name: org?.name || "",
       status: active ? "active" : "pending",
-      currency: plan.currency || "NLe",
-      credit_value_nle: plan.credit_value_nle || 1,
-      annual_grant: plan.credit_grant || 0,
+      currency: plan?.currency || "NLe",
+      credit_value_nle: plan?.credit_value_nle || 1,
+      annual_grant: plan?.credit_grant || 0,
       activated_date: active ? new Date().toISOString() : "",
-      next_contribution_amount: plan.monthly_price || 0,
-      next_contribution_date: nextDate.toISOString(),
+      next_contribution_amount: plan?.monthly_price || 0,
+      next_contribution_date: plan ? nextDate.toISOString() : "",
     };
     const hpa = existingHpa
       ? await base44.entities.HealthPaymentAccount.update(existingHpa.id, hpaData)
@@ -214,18 +218,20 @@ export default function Onboarding() {
       action: "member.onboarded",
       entity: "Member",
       entityId: member.id,
-      details: `${form.full_name} enrolled on ${plan.name}${org ? ` via ${org.name}` : ""}`,
+      details: plan
+        ? `${form.full_name} enrolled on ${plan.name}${org ? ` via ${org.name}` : ""}`
+        : `${form.full_name} created an account awaiting plan payment`,
     });
     await notify({
       email: user.email,
-      title: active ? "Your Health Payment Account is active" : "Your account is under review",
-      body: active
-        ? `${monthlyRelease} Health Credits have been released on ${plan.name}.`
-        : "Your employer needs to approve your enrolment. We'll notify you as soon as it's active.",
+      title: selfFunded ? "Pay for a plan to activate cover" : "Your Health Payment Account is active",
+      body: selfFunded
+        ? "Your account is ready. Choose a plan and pay with mobile money to activate your Health Credits."
+        : `${monthlyRelease} Health Credits have been released on ${plan.name}.`,
       type: "account",
-      link: "/app",
+      link: selfFunded ? "/app/plans" : "/app",
     });
-    navigate("/app", { replace: true });
+    navigate(selfFunded ? "/app/plans" : "/app", { replace: true });
   };
 
   const submitEmployer = async () => {
@@ -475,24 +481,14 @@ export default function Onboarding() {
                     />
                   </Field>
                   {!form.enrollment_code && (
-                    <Field label="Choose a plan">
-                      <Select value={form.plan_id} onValueChange={(v) => set("plan_id", v)}>
-                        <SelectTrigger className="h-11"><SelectValue placeholder="Select a plan" /></SelectTrigger>
-                        <SelectContent>
-                          {plans
-                            .filter((p) => p.audience !== "employer")
-                            .map((p) => (
-                              <SelectItem key={p.id} value={p.id}>
-                                {p.name} — {money(p.monthly_price, p.currency)}/month
-                              </SelectItem>
-                            ))}
-                        </SelectContent>
-                      </Select>
-                    </Field>
+                    <p className="rounded-xl bg-[#FDEBF5] px-3 py-2.5 text-[11.5px] leading-relaxed text-[#8c0459]">
+                      Next you'll choose a plan and pay with mobile money. Your plan and Health Credits are only
+                      activated once that payment is confirmed.
+                    </p>
                   )}
                   <p className="rounded-lg bg-slate-50 px-3 py-2.5 text-[11px] leading-relaxed text-slate-500">
-                    Your account activates immediately. With an enrolment code your employer or institution
-                    funds it; without one, you fund it yourself.
+                    With an enrolment code your employer or institution funds your cover. Without one, you fund
+                    it yourself by paying for a plan.
                   </p>
                 </div>
 
