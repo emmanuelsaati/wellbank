@@ -127,7 +127,7 @@ export default function Onboarding() {
       return;
     }
 
-    const active = !org;
+    const active = true;
     const existingRes = await base44.entities.Member.filter({ user_email: user.email }, { limit: 1 });
     const existingMember = Array.isArray(existingRes) ? existingRes[0] : existingRes?.items?.[0];
     const memberCode = existingMember?.member_code || makeMemberCode();
@@ -247,7 +247,7 @@ export default function Onboarding() {
       plan_name: plan?.name || "",
       contribution_schedule: "monthly",
       per_member_contribution: plan?.monthly_price || 0,
-      status: "pending",
+      status: "active",
     });
     await base44.auth.updateMe({ app_role: "employer", org_id: org.id, onboarded: true });
     await logEvent({
@@ -280,7 +280,7 @@ export default function Onboarding() {
       plan_name: plan?.name || "",
       contribution_schedule: "monthly",
       per_member_contribution: plan?.monthly_price || 0,
-      status: "pending",
+      status: "active",
     });
     await base44.auth.updateMe({ app_role: "institution", org_id: org.id, onboarded: true });
     await logEvent({
@@ -344,7 +344,7 @@ export default function Onboarding() {
       verification_code: randomCode(6),
       services: form.services,
       contract_status: "none",
-      status: "pending",
+      status: "verified",
       rate_adjustment_pct: 0,
     });
     await base44.auth.updateMe({ app_role: "provider", provider_id: provider.id, onboarded: true });
@@ -491,8 +491,8 @@ export default function Onboarding() {
                     </Field>
                   )}
                   <p className="rounded-lg bg-slate-50 px-3 py-2.5 text-[11px] leading-relaxed text-slate-500">
-                    With an enrolment code your employer or institution funds the account and a Wellbank
-                    officer activates it. Without one, you fund it yourself and it activates immediately.
+                    Your account activates immediately. With an enrolment code your employer or institution
+                    funds it; without one, you fund it yourself.
                   </p>
                 </div>
 

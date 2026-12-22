@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CheckCircle2, ExternalLink, Loader2, RefreshCw, Smartphone } from "lucide-react";
 import { money } from "@/lib/wb";
+import PlanAmountPicker from "@/components/money/PlanAmountPicker";
 
 const PENDING = ["pending", "processing"];
 const DEAD = ["failed", "expired", "cancelled"];
@@ -89,6 +90,7 @@ export default function MobileMoneyDialog({ open, onOpenChange, purpose = "membe
 
         {!payment && (
           <div className="space-y-4">
+            {purpose === "member_topup" && <PlanAmountPicker onPick={setAmount} />}
             <div>
               <Label htmlFor="mm-amount">Amount (NLe)</Label>
               <Input

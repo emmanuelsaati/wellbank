@@ -19,10 +19,9 @@ async function loadSession() {
   const summary = member ? await ledgerSummary(email).catch(() => null) : null;
 
   const appRole =
+    (user?.role === "admin" ? "admin" : null) ||
     user?.app_role ||
-    (user?.role === "admin"
-      ? "admin"
-      : agent
+    (agent
         ? "agent"
         : provider?.status
           ? "provider"
