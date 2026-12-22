@@ -39,7 +39,8 @@ export default function MemberOtpStep({ accountEmail, onVerified }) {
         <Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
         <p className="text-[11.5px] leading-relaxed text-slate-600">
           We sent a 6-digit code to <b>{accountEmail}</b>. It arrives in your own inbox, so you can finish the
-          member's sign-up for them.
+          member's sign-up for them. If it is not there within a minute, look in Spam or Promotions and send a new
+          code.
         </p>
       </div>
 
