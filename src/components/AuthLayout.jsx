@@ -1,5 +1,5 @@
 import React from "react";
-import Logo from "@/components/Logo";
+import { LOGO_URL } from "@/lib/brand";
 import { ShieldCheck, ScanLine, WifiOff } from "lucide-react";
 
 export default function AuthLayout({ title, subtitle, footer, children }) {
@@ -8,7 +8,12 @@ export default function AuthLayout({ title, subtitle, footer, children }) {
       {/* Brand panel */}
       <aside className="wb-navy relative hidden flex-col justify-between overflow-hidden p-12 lg:flex">
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#F337A8]/25 blur-3xl" />
-        <Logo size="md" light />
+        <img
+          src={LOGO_URL}
+          alt="Wellbank"
+          className="h-11 w-auto brightness-0 invert"
+          draggable={false}
+        />
 
         <div className="relative">
           <h2 className="max-w-sm font-heading text-4xl font-extrabold leading-[1.08] tracking-[-0.035em] text-white">
@@ -43,7 +48,7 @@ export default function AuthLayout({ title, subtitle, footer, children }) {
       {/* Form side */}
       <main className="flex min-h-screen flex-col px-5 py-8 sm:px-8">
         <div className="lg:hidden">
-          <Logo size="sm" />
+          <img src={LOGO_URL} alt="Wellbank" className="h-9 w-auto" draggable={false} />
         </div>
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
