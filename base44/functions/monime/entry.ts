@@ -85,7 +85,7 @@ export default async function (req) {
         if (plan.status !== "active") {
           return Response.json({ error: "That plan isn't open for enrolment." }, { status: 400 });
         }
-        amount = planCycle(plan).amount;
+        amount = planCycle(plan, String(body.cycle || "")).amount;
         if (!Number.isFinite(amount) || amount < 1) {
           return Response.json({ error: "That plan has no price set yet." }, { status: 400 });
         }
@@ -182,7 +182,7 @@ export default async function (req) {
         agent_name: agent?.full_name || "",
         plan_id: plan?.id || "",
         plan_name: plan?.name || "",
-        billing_cycle: purpose === "plan_payment" ? planCycle(plan).cycle : "",
+        billing_cycle: purpose === "plan_payment" ? planCycle(plan, String(body.cycle || "")).cycle : "",
         family_member_id: familyMember?.id || "",
         family_member_name: familyMember?.full_name || "",
         amount,

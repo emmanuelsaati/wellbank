@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bookmark, Check, Users, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
-import { money, hc, rows, planPrice, fmtDateTime } from "@/lib/wb";
+import { money, hc, rows, fmtDateTime, PLAN_CYCLES, cycleAmount, cycleLabel } from "@/lib/wb";
 import { Button } from "@/components/ui/button";
 import PlanPaymentDialog from "@/components/money/PlanPaymentDialog";
 
@@ -18,6 +18,7 @@ export default function Plans() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [tab, setTab] = useState("all");
+  const [cycle, setCycle] = useState("year");
   const [payPlan, setPayPlan] = useState(null);
   const [checking, setChecking] = useState("");
 
@@ -100,6 +101,26 @@ export default function Plans() {
         </p>
       </div>
 
+      <div>
+        <div className="flex gap-1.5 overflow-x-auto pb-1 wb-hide-scroll">
+          {PLAN_CYCLES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setCycle(c.id)}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
+                cycle === c.id ? "bg-secondary text-white" : "bg-white text-slate-600"
+              }`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-[10.5px] text-slate-400">
+          One price per plan. The other cycles are worked out from it, so the price never changes.
+        </p>
+      </div>
+
       {!hpa?.plan_id && (
         <p className="rounded-2xl bg-[#FDEBF5] px-4 py-3 text-[11.5px] leading-relaxed text-[#8c0459]">
           No plan is active on your account yet. Choose a plan below and pay with mobile money. Your plan and
@@ -135,7 +156,10 @@ export default function Plans() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-[14px] font-extrabold text-secondary">{p.name}</p>
-                  <p className="mt-1 text-[17px] font-extrabold text-[#E8267F] tnum">{planPrice(p)}</p>
+                  <p className="mt-1 text-[17px] font-extrabold text-[#E8267F] tnum">
+                    {money(cycleAmount(p, cycle), p.currency)}
+                    <span className="text-[11px] font-semibold">/{cycleLabel(cycle)}</span>
+                  </p>
                   {p.annual_ceiling ? (
                     <p className="mt-0.5 text-[10.5px] text-slate-500">
                       Up to {money(p.annual_ceiling, p.currency)} cover
@@ -206,6 +230,7 @@ export default function Plans() {
         open={!!payPlan}
         onOpenChange={(value) => !value && setPayPlan(null)}
         plan={payPlan}
+        cycle={cycle}
         onPaid={refreshAll}
       />
     </div>

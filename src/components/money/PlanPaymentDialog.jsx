@@ -9,18 +9,18 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ExternalLink, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
-import { money, planCycle } from "@/lib/wb";
+import { money, planCycle, cycleLabel } from "@/lib/wb";
 import { LOGO_URL } from "@/lib/brand";
 
 const PENDING = ["pending", "processing"];
 const DEAD = ["failed", "expired", "cancelled"];
 
-export default function PlanPaymentDialog({ open, onOpenChange, plan, familyMember, onPaid }) {
+export default function PlanPaymentDialog({ open, onOpenChange, plan, familyMember, cycle: chosenCycle, onPaid }) {
   const [payment, setPayment] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const { amount, cycle } = planCycle(plan);
+  const { amount, cycle } = planCycle(plan, chosenCycle);
   const feePct = Number(plan?.transaction_fee_pct ?? 10);
   const fee = Math.round(amount * feePct) / 100;
   const total = amount + fee;
@@ -63,6 +63,7 @@ export default function PlanPaymentDialog({ open, onOpenChange, plan, familyMemb
         action: "createCollection",
         purpose: "plan_payment",
         planId: plan.id,
+        cycle,
         familyMemberId: familyMember?.id || "",
       });
       if (res.data?.error) setError(res.data.error);
@@ -100,7 +101,7 @@ export default function PlanPaymentDialog({ open, onOpenChange, plan, familyMemb
           <div className="space-y-4">
             <div className="space-y-1.5 rounded-xl bg-slate-50 px-4 py-3 text-[12px] text-slate-600">
               <div className="flex justify-between">
-                <span>{plan?.name} · {cycle}ly</span>
+                <span>{plan?.name} · per {cycleLabel(cycle)}</span>
                 <span className="tnum">{money(amount, plan?.currency)}</span>
               </div>
               <div className="flex justify-between">

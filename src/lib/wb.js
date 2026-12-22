@@ -8,19 +8,66 @@ export const money = (n, currency = "NLe") =>
 
 export const hc = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
 
-export const planCycle = (plan) => {
-  if (!plan) return { cycle: "year", amount: 0 };
-  if (Number(plan.annual_price) > 0) return { cycle: "year", amount: Number(plan.annual_price) };
-  if (Number(plan.monthly_price) > 0) return { cycle: "month", amount: Number(plan.monthly_price) };
-  if (Number(plan.weekly_price) > 0) return { cycle: "week", amount: Number(plan.weekly_price) };
-  if (Number(plan.daily_price) > 0) return { cycle: "day", amount: Number(plan.daily_price) };
-  return { cycle: "year", amount: 0 };
+export const PLAN_CYCLES = [
+  { id: "day", label: "Daily" },
+  { id: "week", label: "Weekly" },
+  { id: "month", label: "Monthly" },
+  { id: "year", label: "Yearly" },
+];
+
+export const cycleLabel = (cycle) =>
+  ({ day: "day", week: "week", month: "month", year: "year" }[cycle] || "month");
+
+const monthlyBase = (plan) =>
+  Number(plan?.monthly_price) ||
+  Number(plan?.annual_price) / 12 ||
+  Number(plan?.weekly_price) * 4 ||
+  Number(plan?.daily_price) * 30 ||
+  0;
+
+// One price per plan: a cycle the plan sets is used as it is, anything else is
+// calculated from the monthly price, so a plan can never carry two prices.
+export const cycleAmount = (plan, cycle = "month") => {
+  if (!plan) return 0;
+  const stored =
+    {
+      day: Number(plan.daily_price),
+      week: Number(plan.weekly_price),
+      month: Number(plan.monthly_price),
+      year: Number(plan.annual_price),
+    }[cycle] || 0;
+  if (stored > 0) return stored;
+  const monthly = monthlyBase(plan);
+  if (!monthly) return 0;
+  const raw =
+    cycle === "day"
+      ? monthly / 30
+      : cycle === "week"
+        ? monthly / 4
+        : cycle === "year"
+          ? monthly * 12
+          : monthly;
+  return Math.round(raw * 100) / 100;
 };
 
-export const planPrice = (plan) => {
-  const { cycle, amount } = planCycle(plan);
+export const planCycle = (plan, cycle) => {
+  if (!plan) return { cycle: "year", amount: 0 };
+  const chosen = PLAN_CYCLES.some((c) => c.id === cycle)
+    ? cycle
+    : Number(plan.annual_price) > 0
+      ? "year"
+      : Number(plan.monthly_price) > 0
+        ? "month"
+        : Number(plan.weekly_price) > 0
+          ? "week"
+          : "day";
+  return { cycle: chosen, amount: cycleAmount(plan, chosen) };
+};
+
+export const planPrice = (plan, cycle) => {
+  const { cycle: chosen, amount } = planCycle(plan, cycle);
   if (!amount) return "—";
-  return `${money(amount, plan.currency || "NLe")}/${cycle}`;
+  return `${money(amount, plan.currency || "NLe")}/${cycleLabel(chosen)}`;
 };
 
 export const fmtDate = (d) =>

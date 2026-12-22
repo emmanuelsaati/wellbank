@@ -19,13 +19,54 @@ export function toMinor(amount) {
 }
 
 /** The cycle a plan is sold on: the longest priced period wins. */
-export function planCycle(plan) {
+export const PLAN_CYCLES = ["day", "week", "month", "year"];
+
+function monthlyBase(plan: any) {
+  return (
+    Number(plan?.monthly_price) ||
+    Number(plan?.annual_price) / 12 ||
+    Number(plan?.weekly_price) * 4 ||
+    Number(plan?.daily_price) * 30 ||
+    0
+  );
+}
+
+/** A cycle the plan sets is used as it is; anything else is calculated from the monthly price. */
+export function cycleAmount(plan: any, cycle: string) {
+  if (!plan) return 0;
+  const stored =
+    ({
+      day: Number(plan.daily_price),
+      week: Number(plan.weekly_price),
+      month: Number(plan.monthly_price),
+      year: Number(plan.annual_price),
+    } as Record<string, number>)[cycle] || 0;
+  if (stored > 0) return stored;
+  const monthly = monthlyBase(plan);
+  if (!monthly) return 0;
+  const raw =
+    cycle === "day"
+      ? monthly / 30
+      : cycle === "week"
+        ? monthly / 4
+        : cycle === "year"
+          ? monthly * 12
+          : monthly;
+  return Math.round(raw * 100) / 100;
+}
+
+export function planCycle(plan: any, cycle?: string) {
   if (!plan) return { cycle: "year", amount: 0 };
-  if (Number(plan.annual_price) > 0) return { cycle: "year", amount: Number(plan.annual_price) };
-  if (Number(plan.monthly_price) > 0) return { cycle: "month", amount: Number(plan.monthly_price) };
-  if (Number(plan.weekly_price) > 0) return { cycle: "week", amount: Number(plan.weekly_price) };
-  if (Number(plan.daily_price) > 0) return { cycle: "day", amount: Number(plan.daily_price) };
-  return { cycle: "year", amount: 0 };
+  const chosen = PLAN_CYCLES.includes(String(cycle))
+    ? String(cycle)
+    : Number(plan.annual_price) > 0
+      ? "year"
+      : Number(plan.monthly_price) > 0
+        ? "month"
+        : Number(plan.weekly_price) > 0
+          ? "week"
+          : "day";
+  return { cycle: chosen, amount: cycleAmount(plan, chosen) };
 }
 
 function nextChargeDate(cycle, from) {
@@ -108,7 +149,7 @@ export async function applyCompletion(db, payment) {
   if (payment.purpose === "plan_payment" && payment.plan_id) {
     const plan = await db.entities.Plan.get(payment.plan_id).catch(() => null);
     const planName = payment.plan_name || plan?.name || "New plan";
-    const { cycle } = planCycle(plan);
+    const { cycle } = planCycle(plan, payment.billing_cycle);
     const split = `${Number(plan?.benefit_split_pct ?? 60)}% benefits / ${Number(
       plan?.emergency_split_pct ?? 40
     )}% emergency reserve`;
