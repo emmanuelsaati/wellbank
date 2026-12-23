@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { buildBenchmark, serviceKey, median, CREDIT_RATE } from '../../shared/rateBenchmark.ts';
+import { buildBenchmark, serviceKey, guessPlanCategory, median, CREDIT_RATE } from '../../shared/rateBenchmark.ts';
 
 const arr = (res) => (Array.isArray(res) ? res : res?.items || []);
 
@@ -98,6 +98,8 @@ export default async function (req) {
     const toUpdate = [];
     for (const b of benchmarks) {
       const current = byKey.get(b.key);
+      const planCategory = current?.plan_category || guessPlanCategory(b.category);
+      b.plan_category = planCategory;
       if (current) toUpdate.push({ id: current.id, ...b, computed_at: now });
       else toCreate.push({ ...b, computed_at: now, status: 'active' });
     }
@@ -175,7 +177,7 @@ export default async function (req) {
         const itemMap = new Map();
         const catMap = new Map();
         for (const b of targets) {
-          const c = String(b.category || '').trim().toLowerCase();
+          const c = String(b.plan_category || '').trim().toLowerCase();
           if (!c) continue;
           if (b.scope === 'category') {
             catMap.set(c, [b]);

@@ -23,6 +23,9 @@
       ],
       "default": "item"
     },
+    "plan_category": {
+      "type": "string"
+    },
     "quotes_count": {
       "type": "number",
       "default": 0

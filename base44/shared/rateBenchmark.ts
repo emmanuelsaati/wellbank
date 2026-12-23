@@ -37,6 +37,27 @@ export function serviceKey(category, label) {
   return `${c}::${signature || "general"}`;
 }
 
+const PLAN_HINTS = [
+  [/screen|diagnos|laborator|test/i, "Laboratory tests"],
+  [/pharmac|medicin|supplement|drug/i, "Medicines"],
+  [/dental|tooth|oral/i, "Dental care"],
+  [/matern|antenatal|pregnan|obstetric/i, "Maternity care"],
+  [/optical|eye|vision/i, "Optical care"],
+  [/consult/i, "General consultation"],
+  [/emergenc|accident|trauma/i, "Emergency care"],
+  [/home care|nursing|outpatient|immunis|immuniz|chronic/i, "Outpatient care"],
+];
+
+// A provider prices in its own words ("Screening", "Pharmacy"); a plan pays by
+// its own line ("Laboratory tests", "Medicines"). This is the first guess at the
+// plan line a pooled rate belongs to.
+export function guessPlanCategory(category) {
+  const value = String(category || "").trim();
+  if (!value) return "";
+  const hit = PLAN_HINTS.find(([pattern]) => pattern.test(value));
+  return hit ? hit[1] : "";
+}
+
 export function median(values) {
   const list = (values || [])
     .map(Number)

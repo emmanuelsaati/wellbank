@@ -53,6 +53,12 @@ export default function BenchmarkCard({ benchmark, onApply, applying }) {
         </div>
       </div>
 
+      {benchmark.plan_category && (
+        <p className="mt-1.5 text-[10px] text-slate-500">
+          Drives plan line <b className="text-secondary">{benchmark.plan_category}</b>
+        </p>
+      )}
+
       <RateBand
         className="mt-3"
         min={benchmark.min_price}
