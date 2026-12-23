@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import PhotoField from "@/components/admin/PhotoField";
+import RateHint from "@/components/provider/RateHint";
 import {
   Select,
   SelectContent,
@@ -210,6 +211,8 @@ export default function ProductDialog({ open, product, provider, onOpenChange, o
               </Select>
             </div>
           </div>
+
+          <RateHint name={form.name} kind={form.kind} category={form.category} price={form.price} />
 
           <div className="flex items-center gap-2 rounded-xl bg-[#FDEBF5] px-3 py-2.5">
             <Sparkles className="h-4 w-4 shrink-0 text-[#E8267F]" />
