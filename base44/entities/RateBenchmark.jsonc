@@ -1,0 +1,184 @@
+{
+  "name": "RateBenchmark",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "service_label": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "item",
+        "category"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "default": "item"
+    },
+    "quotes_count": {
+      "type": "number",
+      "default": 0
+    },
+    "providers_count": {
+      "type": "number",
+      "default": 0
+    },
+    "median_price": {
+      "type": "number",
+      "default": 0
+    },
+    "mean_price": {
+      "type": "number",
+      "default": 0
+    },
+    "min_price": {
+      "type": "number",
+      "default": 0
+    },
+    "max_price": {
+      "type": "number",
+      "default": 0
+    },
+    "q1_price": {
+      "type": "number",
+      "default": 0
+    },
+    "q3_price": {
+      "type": "number",
+      "default": 0
+    },
+    "iqr_price": {
+      "type": "number",
+      "default": 0
+    },
+    "spread_pct": {
+      "type": "number",
+      "default": 0
+    },
+    "confidence": {
+      "type": "number",
+      "default": 0
+    },
+    "consistency": {
+      "type": "string",
+      "enum": [
+        "thin",
+        "tight",
+        "fair",
+        "wide"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "outliers_count": {
+      "type": "number",
+      "default": 0
+    },
+    "outliers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "provider_name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "deviation_pct": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "quotes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "provider_id": {
+            "type": "string"
+          },
+          "provider_name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "source": {
+            "type": "string"
+          },
+          "deviation_pct": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "credits": {
+      "type": "number",
+      "default": 0
+    },
+    "copay": {
+      "type": "number",
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "archived"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "active"
+    },
+    "computed_at": {
+      "type": "string"
+    },
+    "applied_at": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

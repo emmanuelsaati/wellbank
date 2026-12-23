@@ -32,6 +32,27 @@
     "copay": {
       "type": "number"
     },
+    "pricing_source": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "median"
+      ],
+      "enumColors": [
+        "gray",
+        "pink"
+      ],
+      "default": "manual"
+    },
+    "benchmark_key": {
+      "type": "string"
+    },
+    "median_price": {
+      "type": "number"
+    },
+    "applied_at": {
+      "type": "string"
+    },
     "status": {
       "type": "string",
       "enum": [

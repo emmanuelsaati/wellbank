@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Sparkles } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession } from "@/hooks/useSession";
 import { money, logEvent } from "@/lib/wb";
@@ -136,6 +136,12 @@ export default function AdminProviderPlans() {
                   </div>
                 ))}
               </div>
+
+              {rate.pricing_source === "median" && (
+                <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#FDEBF5] px-2 py-1 text-[10px] font-bold text-[#b10076]">
+                  <Sparkles className="h-3 w-3" /> Pooled median
+                </p>
+              )}
 
               {rate.plan_name && (
                 <p className="mt-2 text-[11px] text-slate-500">Plan: {rate.plan_name}</p>

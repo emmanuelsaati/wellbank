@@ -27,6 +27,7 @@ import {
   ShoppingBag,
   Pill,
   MoreHorizontal,
+  TrendingUp,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useSession, SESSION_KEY } from "@/hooks/useSession";
@@ -77,6 +78,7 @@ const NAV = {
     { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
     { to: "/admin/plans", label: "Plans & pricing", icon: SlidersHorizontal },
     { to: "/admin/provider-plans", label: "Provider rates", icon: HandCoins },
+    { to: "/admin/rate-benchmarks", label: "Rate benchmarks", icon: TrendingUp },
     { to: "/admin/care-products", label: "Care prices", icon: ShoppingBag },
     { to: "/admin/family", label: "Family cover", icon: Users },
     { to: "/admin/care-orders", label: "Care orders", icon: ShoppingBag },
