@@ -51,6 +51,7 @@ import ScrollToTop from './components/ScrollToTop';
 // Add page imports here
 import Landing from './pages/Landing';
 import DeleteAccount from './pages/DeleteAccount';
+import Unsubscribe from './pages/Unsubscribe';
 import AgentLocator from './pages/AgentLocator';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -88,6 +89,7 @@ const AuthenticatedApp = () => {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/delete-account" element={<DeleteAccount />} />
+      <Route path="/unsubscribe" element={<Unsubscribe />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
 
