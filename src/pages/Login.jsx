@@ -39,6 +39,7 @@ export default function Login() {
   const [otpCode, setOtpCode] = useState("");
   const [verifying, setVerifying] = useState(false);
   const [notice, setNotice] = useState("");
+  const [badCreds, setBadCreds] = useState(false);
 
   const signIn = async (accountEmail) => {
     const result = await loginWithMfa(accountEmail, password);
@@ -78,8 +79,9 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setBadCreds(false);
     setLoading(true);
-    let accountEmail = email;
+    let accountEmail = email.trim();
     try {
       if (mode === "phone") accountEmail = await accountForPhone(phone);
       await signIn(accountEmail);
@@ -89,6 +91,9 @@ export default function Login() {
         setError("");
         setVerifyFor(accountEmail);
         setNotice(`Confirm ${accountEmail} to finish signing in. Enter the 6-digit code we emailed you.`);
+      } else if (/invalid email or password|invalid credentials/i.test(message)) {
+        setError("That email and password don't match.");
+        setBadCreds(true);
       } else {
         setError(message || "Invalid email or password");
       }
@@ -257,6 +262,7 @@ export default function Login() {
               onClick={() => {
                 setMode(tab.id);
                 setError("");
+                setBadCreds(false);
               }}
               className={cn(
                 "flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg text-[12px] font-semibold transition",
@@ -272,6 +278,19 @@ export default function Login() {
         {error && (
           <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
             {error}
+          </div>
+        )}
+
+        {badCreds && (
+          <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[12px] leading-relaxed text-slate-600">
+            If you signed up with Google, use <strong>Continue with Google</strong> above. Otherwise{" "}
+            <Link
+              to={"/forgot-password?email=" + encodeURIComponent(email.trim())}
+              className="font-semibold text-primary hover:underline"
+            >
+              reset your password
+            </Link>{" "}
+            and we'll email you a link to set a new one.
           </div>
         )}
 
