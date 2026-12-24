@@ -5,7 +5,8 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LogIn, Mail, Lock, Loader2, Phone, CheckCircle2 } from "lucide-react";
+import { LogIn, Mail, Lock, Loader2, Phone, CheckCircle2, ShieldCheck } from "lucide-react";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import LaunchSplash from "@/components/LaunchSplash";
@@ -32,6 +33,12 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [launching, setLaunching] = useState(justVerified);
+  // Set when the account exists but its email was never verified: the person
+  // finishes the code here instead of hitting a dead end.
+  const [verifyFor, setVerifyFor] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [verifying, setVerifying] = useState(false);
+  const [notice, setNotice] = useState("");
 
   const signIn = async (accountEmail) => {
     const result = await loginWithMfa(accountEmail, password);
@@ -72,13 +79,44 @@ export default function Login() {
     e.preventDefault();
     setError("");
     setLoading(true);
+    let accountEmail = email;
     try {
-      const accountEmail = mode === "phone" ? await accountForPhone(phone) : email;
+      if (mode === "phone") accountEmail = await accountForPhone(phone);
       await signIn(accountEmail);
     } catch (err) {
-      setError(err.message || "Invalid email or password");
+      const message = err.message || "";
+      if (/verify your email/i.test(message)) {
+        setError("");
+        setVerifyFor(accountEmail);
+        setNotice(`Confirm ${accountEmail} to finish signing in. Enter the 6-digit code we emailed you.`);
+      } else {
+        setError(message || "Invalid email or password");
+      }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleVerify = async () => {
+    setError("");
+    setVerifying(true);
+    try {
+      await base44.auth.verifyOtp({ email: verifyFor, otpCode });
+      await signIn(verifyFor);
+    } catch (err) {
+      setError(err.message || "That code didn't work. Check it or send a new one.");
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleResendVerify = async () => {
+    setError("");
+    try {
+      await base44.auth.resendOtp(verifyFor);
+      setNotice(`A new code is on its way to ${verifyFor}.`);
+    } catch (err) {
+      setError(err.message || "Couldn't send a new code. Please try again.");
     }
   };
 
@@ -123,6 +161,73 @@ export default function Login() {
           </div>
         )}
 
+        {verifyFor ? (
+          <div>
+            {error && (
+              <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+                {error}
+              </div>
+            )}
+            <div className="mb-5 flex items-start gap-2 rounded-lg bg-accent px-3 py-2.5 text-[12px] leading-relaxed text-accent-foreground">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              {notice}
+            </div>
+            <div className="mb-6 flex justify-center">
+              <InputOTP
+                maxLength={6}
+                value={otpCode}
+                onChange={setOtpCode}
+                autoFocus
+                autoComplete="one-time-code"
+              >
+                <InputOTPGroup>
+                  <InputOTPSlot index={0} />
+                  <InputOTPSlot index={1} />
+                  <InputOTPSlot index={2} />
+                  <InputOTPSlot index={3} />
+                  <InputOTPSlot index={4} />
+                  <InputOTPSlot index={5} />
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+            <Button
+              className="w-full h-12 font-medium"
+              onClick={handleVerify}
+              disabled={verifying || otpCode.length < 6}
+            >
+              {verifying ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Verifying...
+                </>
+              ) : (
+                "Verify and sign in"
+              )}
+            </Button>
+            <div className="mt-4 flex flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={handleResendVerify}
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                Send a new code
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setVerifyFor("");
+                  setOtpCode("");
+                  setError("");
+                  setNotice("");
+                }}
+                className="text-xs text-muted-foreground hover:underline"
+              >
+                Use a different account
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
         <Button
           variant="outline"
           className="w-full h-12 text-sm font-medium mb-6"
@@ -247,6 +352,8 @@ export default function Login() {
             )}
           </Button>
         </form>
+          </>
+        )}
       </AuthLayout>
     </>
   );

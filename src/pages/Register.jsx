@@ -64,7 +64,12 @@ export default function Register() {
       await base44.auth.register({ email, password });
       setShowOtp(true);
     } catch (err) {
-      setError(err.message || "Registration failed");
+      const message = err.message || "";
+      setError(
+        /already|exist/i.test(message)
+          ? "An account already uses this email. Log in instead — if you never got the code, log in and we'll send you a new one."
+          : message || "Registration failed"
+      );
     } finally {
       setLoading(false);
     }
